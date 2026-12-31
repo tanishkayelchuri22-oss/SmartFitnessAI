@@ -1,3 +1,4 @@
+from utils.reports import generate_fitness_report
 from datetime import datetime, date, timedelta
 from utils.goals import calculate_goal_progress
 from utils.planner import generate_weekly_plan
@@ -832,4 +833,58 @@ else:
     st.info(
         "Your fitness journey is underway. Keep building consistency!"
     )
-    
+    # ==========================================
+# WEEKLY AND MONTHLY FITNESS REPORTS
+# ==========================================
+
+st.header("📊 Weekly and Monthly Fitness Reports")
+
+st.write(
+    "Review your workout activity, calories burned, "
+    "exercise duration, and workout categories."
+)
+
+report_period = st.selectbox(
+    "Select Report Period",
+    ["Weekly", "Monthly"],
+    key="fitness_report_period"
+)
+
+report = generate_fitness_report(history, report_period)
+
+st.caption(
+    f"Report period: {report['start_date']} to {report['end_date']}"
+)
+
+if report["total_workouts"] == 0:
+    st.info("No workout records found for this period. Save some workouts to generate your report.")
+else:
+    col1, col2, col3 = st.columns(3)
+
+    col1.metric("Total Workouts", report["total_workouts"])
+    col2.metric("Calories Burned", f"{report['total_calories']} kcal")
+    col3.metric("Workout Duration", f"{report['total_duration']} min")
+
+    col4, col5 = st.columns(2)
+
+    col4.metric(
+        "Average Calories per Workout",
+        f"{report['average_calories']} kcal"
+    )
+
+    col5.metric(
+        "Average Workout Duration",
+        f"{report['average_duration']} min"
+    )
+
+    st.subheader("Workout Category Distribution")
+
+    if report["categories"]:
+        category_data = pd.DataFrame(
+            list(report["categories"].items()),
+            columns=["Workout Category", "Number of Workouts"]
+        )
+
+        st.bar_chart(
+            category_data.set_index("Workout Category")
+        )
