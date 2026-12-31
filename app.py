@@ -144,6 +144,9 @@ if not st.session_state.logged_in:
                 st.error("Username already exists.")
 
     st.stop()
+    # ---------------- LOAD USER WORKOUT HISTORY ----------------
+
+history = get_workouts(st.session_state.username)
 
 
 # ---------------- LOGGED IN APP ----------------
@@ -200,22 +203,38 @@ selected_page = st.sidebar.radio(
     ],
     key="main_navigation"
 )
+if selected_page == "🏋️ Workout Prediction":
 
 
 # ---------------- MAIN PAGE ----------------
 
+
+
 st.title("🏋️ Smart Fitness AI Coach")
+
+
+
 
 st.write(
     "Welcome to your AI-powered fitness coaching assistant."
 )
+
+
+
 
 st.info(
     "Enter a workout description and the AI will "
     "identify the corresponding exercise category."
 )
 
+
+
+
+
 st.subheader("🔍 Exercise / Workout Prediction")
+
+
+
 
 user_input = st.text_input(
     "Enter your workout description:",
