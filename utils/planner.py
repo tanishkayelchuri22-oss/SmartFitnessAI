@@ -129,7 +129,38 @@ def generate_weekly_plan(
                 ("Rest", "Recovery")
             ]
         }
-    }
+    },
+            "Improve Endurance": {
+            "Beginner": [
+                ("Cardio", "Brisk walking and light cycling"),
+                ("Cardio", "Low-intensity aerobic exercise"),
+                ("Strength", "Light full-body strength training"),
+                ("Recovery", "Gentle stretching and mobility"),
+                ("Cardio", "Steady-paced walking or cycling"),
+                ("Cardio", "Low-impact endurance training"),
+                ("Rest", "Recovery")
+            ],
+
+            "Intermediate": [
+                ("Cardio", "Jogging and cycling"),
+                ("Cardio", "Moderate-intensity aerobic training"),
+                ("Strength", "Full-body strength training"),
+                ("Recovery", "Yoga and mobility"),
+                ("Cardio", "Interval walking and jogging"),
+                ("Cardio", "Cycling or swimming"),
+                ("Rest", "Recovery")
+            ],
+
+            "Advanced": [
+                ("Cardio", "Progressive endurance running"),
+                ("Cardio", "High-intensity interval training"),
+                ("Strength", "Full-body resistance training"),
+                ("Recovery", "Mobility and active recovery"),
+                ("Cardio", "Tempo running or cycling"),
+                ("Cardio", "Extended endurance training"),
+                ("Rest", "Recovery")
+            ]
+        }
 
     if goal not in plans:
         raise ValueError("Invalid fitness goal.")
