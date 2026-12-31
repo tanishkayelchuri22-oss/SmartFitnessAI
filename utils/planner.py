@@ -128,9 +128,9 @@ def generate_weekly_plan(
                 ("Yoga", "Extended yoga practice"),
                 ("Rest", "Recovery")
             ]
-        }
-    },
-            "Improve Endurance": {
+        },
+
+        "Improve Endurance": {
             "Beginner": [
                 ("Cardio", "Brisk walking and light cycling"),
                 ("Cardio", "Low-intensity aerobic exercise"),
@@ -140,7 +140,6 @@ def generate_weekly_plan(
                 ("Cardio", "Low-impact endurance training"),
                 ("Rest", "Recovery")
             ],
-
             "Intermediate": [
                 ("Cardio", "Jogging and cycling"),
                 ("Cardio", "Moderate-intensity aerobic training"),
@@ -150,7 +149,6 @@ def generate_weekly_plan(
                 ("Cardio", "Cycling or swimming"),
                 ("Rest", "Recovery")
             ],
-
             "Advanced": [
                 ("Cardio", "Progressive endurance running"),
                 ("Cardio", "High-intensity interval training"),
@@ -161,6 +159,7 @@ def generate_weekly_plan(
                 ("Rest", "Recovery")
             ]
         }
+    }
 
     if goal not in plans:
         raise ValueError("Invalid fitness goal.")
@@ -189,9 +188,7 @@ def generate_weekly_plan(
     weekly_plan = []
 
     for index in range(7):
-
         if index < available_days:
-
             category, activity = selected_plan[index]
 
             if category == "Rest":
@@ -206,9 +203,7 @@ def generate_weekly_plan(
                     else workout_duration
                 )
             })
-
         else:
-
             weekly_plan.append({
                 "day": week[index],
                 "category": "Rest",
@@ -217,3 +212,4 @@ def generate_weekly_plan(
             })
 
     return weekly_plan
+
