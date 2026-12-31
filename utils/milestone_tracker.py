@@ -1,3 +1,4 @@
+
 def calculate_fitness_milestones(workout_history):
 
     total_workouts = len(workout_history)
@@ -6,9 +7,8 @@ def calculate_fitness_milestones(workout_history):
     total_duration = 0.0
 
     for row in workout_history:
-
         try:
-            total_calories += float(row[4] or 0)
+            total_calories += float(row[5] or 0)
             total_duration += float(row[3] or 0)
 
         except (ValueError, TypeError, IndexError):
