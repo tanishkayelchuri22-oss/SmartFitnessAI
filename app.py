@@ -1,3 +1,5 @@
+from datetime import datetime, date, timedelta
+from utils.goals import calculate_goal_progress
 from utils.planner import generate_weekly_plan
 import pandas as pd
 from utils.analytics import calculate_fitness_analytics
@@ -664,5 +666,172 @@ if "weekly_plan" in st.session_state:
             else:
 
                 st.info("Recovery day")
+                
+# ---------------- WEEKLY FITNESS GOAL TRACKER ----------------
+
+st.divider()
+
+st.title("🎯 Weekly Fitness Goal Tracker")
+
+st.write(
+    "Set weekly fitness targets and monitor your progress "
+    "using your saved workout records."
+)
+
+st.subheader("Set Your Weekly Targets")
+
+col1, col2, col3 = st.columns(3)
+
+with col1:
+    target_workouts = st.number_input(
+        "Target workouts per week",
+        min_value=1,
+        max_value=21,
+        value=5
+    )
+
+with col2:
+    target_calories = st.number_input(
+        "Target calories per week",
+        min_value=100,
+        max_value=20000,
+        value=1500
+    )
+
+with col3:
+    target_duration = st.number_input(
+        "Target workout minutes per week",
+        min_value=30,
+        max_value=3000,
+        value=150
+    )
+
+
+# ---------------- CALCULATE THIS WEEK'S ACTIVITY ----------------
+
+today = date.today()
+week_start = today - timedelta(days=today.weekday())
+
+weekly_history = []
+
+for row in history:
+
+    try:
+        workout_date = date.fromisoformat(str(row[0])[:10])
+
+        if week_start <= workout_date <= today:
+            weekly_history.append(row)
+
+    except (ValueError, TypeError):
+        continue
+
+
+actual_workouts = len(weekly_history)
+
+actual_calories = sum(
+    float(row[5] or 0)
+    for row in weekly_history
+)
+
+actual_duration = sum(
+    float(row[3] or 0)
+    for row in weekly_history
+)
+
+
+# ---------------- GOAL PROGRESS ----------------
+
+progress = calculate_goal_progress(
+    target_workouts,
+    target_calories,
+    target_duration,
+    actual_workouts,
+    actual_calories,
+    actual_duration
+)
+
+
+st.divider()
+
+st.subheader("📊 Your Weekly Progress")
+
+col1, col2, col3 = st.columns(3)
+
+with col1:
+    st.metric(
+        "Workouts Completed",
+        f"{actual_workouts} / {target_workouts}"
+    )
+
+    st.progress(
+        progress["workout_progress"] / 100
+    )
+
+    st.caption(
+        f'{progress["workout_progress"]}% completed'
+    )
+
+with col2:
+    st.metric(
+        "Calories Burned",
+        f"{actual_calories:.0f} / {target_calories}"
+    )
+
+    st.progress(
+        progress["calorie_progress"] / 100
+    )
+
+    st.caption(
+        f'{progress["calorie_progress"]}% completed'
+    )
+
+with col3:
+    st.metric(
+        "Workout Duration",
+        f"{actual_duration:.0f} / {target_duration} min"
+    )
+
+    st.progress(
+        progress["duration_progress"] / 100
+    )
+
+    st.caption(
+        f'{progress["duration_progress"]}% completed'
+    )
+
+
+# ---------------- OVERALL PROGRESS ----------------
+
+st.subheader("🏆 Overall Goal Achievement")
+
+overall = progress["overall_progress"]
+
+st.progress(overall / 100)
+
+st.metric(
+    "Overall Weekly Goal Completion",
+    f"{overall}%"
+)
+
+if overall >= 100:
+    st.success(
+        "🎉 Congratulations! You achieved all your weekly targets!"
+    )
+
+elif overall >= 75:
+    st.success(
+        "Excellent progress! You are close to completing your goals."
+    )
+
+elif overall >= 40:
+    st.info(
+        "Good progress! Keep working towards your weekly targets."
+    )
+
+else:
+    st.info(
+        "Your fitness journey is underway. Keep building consistency!"
+    )
+
 
     
