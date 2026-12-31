@@ -1087,6 +1087,40 @@ if st.session_state.logged_in:
 
 else:
     st.warning("Please log in to manage your workout history.")
+    
+# ==========================================
+# PERSONAL FITNESS PROFILE
+# ==========================================
+
+st.divider()
+
+st.header("👤 My Fitness Profile")
+
+if st.session_state.logged_in:
+
+    st.subheader("Personal Information")
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+        st.text_input(
+            "Full Name",
+            value=st.session_state.name,
+            disabled=True
+        )
+
+    with col2:
+        st.text_input(
+            "Username",
+            value=st.session_state.username,
+            disabled=True
+        )
+
+    st.success("Your personal fitness profile is active!")
+
+else:
+    st.info("Please log in to view your fitness profile.")
+
 
 
 
