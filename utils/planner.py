@@ -1,5 +1,4 @@
 
-
 def generate_weekly_plan(
     goal,
     fitness_level,
@@ -7,12 +6,14 @@ def generate_weekly_plan(
     available_days
 ):
     """
-    Generate a personalized weekly fitness plan using
-    fitness goal, experience level, session duration
-    and available workout days.
-    """
+    Generate a personalized weekly fitness plan based on:
+    - Fitness goal
+    - Fitness level
+    - Workout duration
+    - Number of available workout days
 
-    from datetime import date
+    Guarantees exactly the requested number of workout days.
+    """
 
     plans = {
         "Weight Loss": {
@@ -166,75 +167,120 @@ def generate_weekly_plan(
         }
     }
 
+    # -------------------------------
+    # INPUT VALIDATION
+    # -------------------------------
+
     if goal not in plans:
         raise ValueError("Invalid fitness goal.")
 
     if fitness_level not in plans[goal]:
         raise ValueError("Invalid fitness level.")
 
-    if not isinstance(available_days, int) or not 1 <= available_days <= 7:
+    if (
+        not isinstance(available_days, int)
+        or isinstance(available_days, bool)
+        or not 1 <= available_days <= 7
+    ):
         raise ValueError("Available days must be between 1 and 7.")
 
-    if not isinstance(workout_duration, int) or not 1 <= workout_duration <= 300:
+    if (
+        not isinstance(workout_duration, int)
+        or isinstance(workout_duration, bool)
+        or not 1 <= workout_duration <= 300
+    ):
         raise ValueError("Workout duration must be between 1 and 300 minutes.")
 
+    # -------------------------------
+    # WEEKLY SCHEDULE
+    # -------------------------------
+
     week = [
-        "Monday", "Tuesday", "Wednesday", "Thursday",
-        "Friday", "Saturday", "Sunday"
+        "Monday",
+        "Tuesday",
+        "Wednesday",
+        "Thursday",
+        "Friday",
+        "Saturday",
+        "Sunday"
     ]
 
     selected_plan = plans[goal][fitness_level]
 
-    # Spread available workout days across the week.
+    # Exclude predefined rest and recovery entries.
+    # Only genuine workout activities are selected.
+    workout_activities = [
+        (category, activity)
+        for category, activity in selected_plan
+        if category not in ("Rest", "Recovery")
+    ]
+
+    if not workout_activities:
+        raise ValueError("No workout activities available.")
+
+    # Distribute the requested workout days across the week.
     workout_indices = {
         round(i * 6 / max(available_days - 1, 1))
         for i in range(available_days)
     } if available_days > 1 else {0}
 
-    # Adjust session structure according to duration.
+    # -------------------------------
+    # DURATION PERSONALIZATION
+    # -------------------------------
+
     if workout_duration <= 20:
-        duration_label = "Short focused session"
+        duration_label = (
+            "Short focused session with a brief warm-up and cooldown"
+        )
+
     elif workout_duration <= 45:
-        duration_label = "Balanced training session"
+        duration_label = (
+            "Balanced session including warm-up, main workout and cooldown"
+        )
+
     elif workout_duration <= 75:
-        duration_label = "Extended training session"
+        duration_label = (
+            "Extended session with adequate warm-up, training and recovery"
+        )
+
     else:
-        duration_label = "Long session - include adequate breaks"
+        duration_label = (
+            "Long session; divide activities into manageable blocks "
+            "with sufficient recovery breaks"
+        )
+
+    # -------------------------------
+    # GENERATE FINAL PLAN
+    # -------------------------------
 
     weekly_plan = []
+    workout_number = 0
 
     for index, day in enumerate(week):
 
-        if index not in workout_indices:
+        if index in workout_indices:
+
+            # Cycle through genuine workout activities.
+            category, activity = workout_activities[
+                workout_number % len(workout_activities)
+            ]
+
+            workout_number += 1
+
             weekly_plan.append({
                 "day": day,
-                "category": "Rest",
-                "activity": "Rest and recovery",
-                "duration": 0
+                "category": category,
+                "activity": f"{activity}. {duration_label}.",
+                "duration": workout_duration
             })
-            continue
 
-        category, activity = selected_plan[index]
-
-        if category == "Rest":
-            weekly_plan.append({
-                "day": day,
-                "category": "Rest",
-                "activity": "Rest and recovery",
-                "duration": 0
-            })
-            continue
-
-        if category == "Recovery":
-            activity = activity + " - " + duration_label
         else:
-            activity = activity + " - " + duration_label
 
-        weekly_plan.append({
-            "day": day,
-            "category": category,
-            "activity": activity,
-            "duration": workout_duration
-        })
+            weekly_plan.append({
+                "day": day,
+                "category": "Rest",
+                "activity": "Rest and recovery. Allow your body to recover.",
+                "duration": 0
+            })
 
     return weekly_plan
