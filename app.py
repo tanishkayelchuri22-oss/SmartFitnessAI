@@ -180,6 +180,26 @@ duration = st.sidebar.number_input(
     max_value=300,
     value=30
 )
+# ---------------- SIDEBAR NAVIGATION ----------------
+
+st.sidebar.divider()
+
+st.sidebar.header("🧭 Navigation")
+
+selected_page = st.sidebar.radio(
+    "Choose a section:",
+    [
+        "🏠 Dashboard",
+        "🏋️ Workout Prediction",
+        "📅 Workout Planning",
+        "🎯 Goals & Challenges",
+        "🧠 AI Fitness Intelligence",
+        "📊 Analytics & Reports",
+        "📋 Workout History",
+        "👤 My Profile"
+    ],
+    key="main_navigation"
+)
 
 
 # ---------------- MAIN PAGE ----------------
