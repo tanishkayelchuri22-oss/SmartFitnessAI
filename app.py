@@ -1,3 +1,4 @@
+from utils.planner import generate_weekly_plan
 import pandas as pd
 from utils.analytics import calculate_fitness_analytics
 import streamlit as st
