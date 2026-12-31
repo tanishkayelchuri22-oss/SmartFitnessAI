@@ -1,4 +1,5 @@
-
+import pandas as pd
+from utils.analytics import calculate_fitness_analytics
 import streamlit as st
 from datetime import datetime
 
