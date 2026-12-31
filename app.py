@@ -1054,11 +1054,14 @@ elif selected_page == "👤 My Profile":
         "Select your fitness experience",
         level_options, index=level_index, key=f"saved_level_{username}"
     )
-         preferred_duration = st.slider(
+    
+    preferred_duration = st.slider(
         "Preferred workout duration (minutes)",
-        min_value=10, max_value=120,
+        min_value=10,
+        max_value=120,
         value=max(10, min(120, int(saved_duration))),
-        step=5, key=f"saved_duration_{username}"
+        step=5,
+        key=f"saved_duration_{username}"
     )
 
     body_weight = st.number_input(
@@ -1069,21 +1072,17 @@ elif selected_page == "👤 My Profile":
         step=0.5,
         key=f"saved_weight_{username}"
     )
-    value=float(saved_weight) if saved_weight is not None else 60.0,
-    step=0.5,
-    key=f"saved_weight_{username}"
-)
 
     if st.button("💾 Save Fitness Preferences"):
-    save_fitness_profile(
-        username,
-        fitness_goal,
-        fitness_level,
-        preferred_duration,
-        body_weight
-    )
-    st.success("Your fitness preferences have been saved!")
-    st.rerun()
+        save_fitness_profile(
+            username,
+            fitness_goal,
+            fitness_level,
+            preferred_duration,
+            body_weight
+        )
+        st.success("Your fitness preferences have been saved!")
+        st.rerun()
 
     st.divider()
     st.subheader("📋 Your Fitness Profile Summary")
@@ -1092,6 +1091,7 @@ elif selected_page == "👤 My Profile":
     st.write(f"⏱️ **Preferred Duration:** {preferred_duration} minutes")
     st.write(f"⚖️ **Body Weight:** {body_weight} kg")
 
+   
     # -----------------------------------------
     # INTELLIGENT WORKOUT SCHEDULING
     # -----------------------------------------
