@@ -1,3 +1,6 @@
+
+
+from utils.milestone_tracker import calculate_fitness_milestones
 from utils.fitness_monitor import monitor_fitness_consistency
 from utils.workout_adapter import adapt_workout_plan
 from utils.schedule_recommender import recommend_workout_schedule
@@ -1099,6 +1102,91 @@ if st.session_state.logged_in:
 else:
 
     st.info("Please log in to access fitness monitoring.")
+    # ---------------- PERSONALIZED FITNESS MILESTONE TRACKER ----------------
+
+st.divider()
+
+st.header("🏆 Personalized Fitness Milestone Tracker")
+
+st.write(
+    "Track your fitness achievements and discover "
+    "the next targets in your fitness journey."
+)
+
+if st.session_state.logged_in:
+
+    milestone_data = calculate_fitness_milestones(history)
+
+    st.subheader("📊 Your Overall Achievements")
+
+    col1, col2, col3 = st.columns(3)
+
+    col1.metric(
+        "Total Workouts",
+        milestone_data["total_workouts"]
+    )
+
+    col2.metric(
+        "Total Calories Burned",
+        f'{milestone_data["total_calories"]:.1f}'
+    )
+
+    col3.metric(
+        "Total Exercise Duration",
+        f'{milestone_data["total_duration"]:.0f} min'
+    )
+
+    st.subheader("🎯 Milestone Progress")
+
+    for milestone in milestone_data["milestones"]:
+
+        with st.container(border=True):
+
+            st.write(f'**{milestone["category"]}**')
+
+            value = milestone["value"]
+            data = milestone["data"]
+            target = data["next_target"]
+
+            if target is not None:
+
+                progress = min(value / target, 1.0)
+
+                st.progress(progress)
+
+                st.write(
+                    f'Current: {value} {data["unit"]}'
+                )
+
+                st.write(
+                    f'Next milestone: {target} {data["unit"]}'
+                )
+
+                st.caption(
+                    f'{data["remaining"]:.1f} {data["unit"]} '
+                    "remaining to reach your next milestone."
+                )
+
+            else:
+
+                st.success(
+                    "🎉 All currently defined milestones completed!"
+                )
+
+            if data["completed"]:
+
+                st.write(
+                    f'**Completed milestones:** '
+                    f'{", ".join(map(str, data["completed"]))}'
+                )
+
+            else:
+
+                st.caption("Your first milestone is waiting!")
+
+else:
+
+    st.info("Please log in to view your fitness milestones.")
 
 
 
