@@ -443,3 +443,115 @@ if history:
 else:
 
     st.info("No workouts saved yet.")
+    
+# ---------------- FITNESS ANALYTICS DASHBOARD ----------------
+
+st.divider()
+
+st.title("📊 Fitness Analytics Dashboard")
+
+st.write(
+    "Track your workout performance and monitor "
+    "your fitness activity over time."
+)
+
+if history:
+
+    analytics = calculate_fitness_analytics(history)
+
+    # ---------------- SUMMARY METRICS ----------------
+
+    st.subheader("📈 Overall Fitness Summary")
+
+    col1, col2, col3, col4 = st.columns(4)
+
+    col1.metric(
+        "Total Workouts",
+        analytics["total_workouts"]
+    )
+
+    col2.metric(
+        "Total Calories Burned",
+        f'{analytics["total_calories"]:.0f} kcal'
+    )
+
+    col3.metric(
+        "Total Workout Duration",
+        f'{analytics["total_duration"]:.0f} min'
+    )
+
+    col4.metric(
+        "Average Calories / Workout",
+        f'{analytics["average_calories"]:.0f} kcal'
+    )
+
+    st.divider()
+
+    # ---------------- CATEGORY DISTRIBUTION ----------------
+
+    st.subheader("🏋️ Workout Category Distribution")
+
+    category_data = analytics["category_counts"]
+
+    if category_data:
+
+        category_df = pd.DataFrame(
+            list(category_data.items()),
+            columns=["Workout Category", "Number of Workouts"]
+        )
+
+        st.bar_chart(
+            category_df,
+            x="Workout Category",
+            y="Number of Workouts"
+        )
+
+    # ---------------- DAILY WORKOUT PROGRESS ----------------
+
+    st.subheader("📅 Daily Workout Progress")
+
+    daily_data = analytics["daily_workouts"]
+
+    if daily_data:
+
+        daily_df = pd.DataFrame(
+            list(daily_data.items()),
+            columns=["Date", "Workouts"]
+        )
+
+        daily_df["Date"] = pd.to_datetime(daily_df["Date"])
+
+        st.line_chart(
+            daily_df,
+            x="Date",
+            y="Workouts"
+        )
+
+    # ---------------- DAILY CALORIE PROGRESS ----------------
+
+    st.subheader("🔥 Daily Calories Burned")
+
+    calorie_data = analytics["daily_calories"]
+
+    if calorie_data:
+
+        calorie_df = pd.DataFrame(
+            list(calorie_data.items()),
+            columns=["Date", "Calories"]
+        )
+
+        calorie_df["Date"] = pd.to_datetime(
+            calorie_df["Date"]
+        )
+
+        st.bar_chart(
+            calorie_df,
+            x="Date",
+            y="Calories"
+        )
+
+else:
+
+    st.info(
+        "Save some workouts to start viewing your fitness analytics!")
+    
