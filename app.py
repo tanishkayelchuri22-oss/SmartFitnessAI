@@ -1,4 +1,4 @@
-
+from utils.workout_reminders import generate_workout_reminder
 from utils.weekly_challenges import generate_weekly_challenges
 from utils.milestone_tracker import calculate_fitness_milestones
 from utils.fitness_monitor import monitor_fitness_consistency
@@ -1274,6 +1274,77 @@ if st.session_state.logged_in:
 else:
 
     st.info("Please log in to access weekly fitness challenges.")
+    # ---------------- SMART WORKOUT REMINDERS & NOTIFICATIONS ----------------
+
+st.divider()
+
+st.header("⏰ Smart Workout Reminders & Notifications")
+
+st.write(
+    "Get personalized workout reminder messages to help "
+    "maintain your fitness routine and consistency."
+)
+
+if st.session_state.logged_in:
+
+    username = st.session_state.username
+
+    profile = get_fitness_profile(username)
+
+    fitness_goal = profile["fitness_goal"]
+
+    reminder_enabled = st.checkbox(
+        "Enable workout reminders",
+        value=True,
+        key=f"reminder_enabled_{username}"
+    )
+
+    preferred_time = st.selectbox(
+        "Choose your preferred workout time",
+        ["Morning", "Afternoon", "Evening"],
+        key=f"reminder_time_{username}"
+    )
+
+    if st.button("🔔 Generate My Workout Reminder"):
+
+        reminder_data = generate_workout_reminder(
+            history,
+            fitness_goal,
+            preferred_time,
+            reminder_enabled
+        )
+
+        st.session_state.workout_reminder = reminder_data
+
+    if "workout_reminder" in st.session_state:
+
+        reminder_data = st.session_state.workout_reminder
+
+        st.subheader("📢 Your Personalized Reminder")
+
+        if reminder_data["enabled"]:
+
+            st.success(reminder_data["status"])
+
+            st.info(reminder_data["message"])
+
+            st.write(
+                f'**Preferred Workout Time:** '
+                f'{reminder_data["preferred_time"]}'
+            )
+
+        else:
+
+            st.warning(reminder_data["message"])
+
+    st.caption(
+        "These are in-app reminder messages. Automatic push "
+        "notifications and background alerts are not enabled."
+    )
+
+else:
+
+    st.info("Please log in to access workout reminders.")
 
 
 
