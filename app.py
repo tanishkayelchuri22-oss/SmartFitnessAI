@@ -1,3 +1,4 @@
+from utils.schedule_recommender import recommend_workout_schedule
 from utils.habit_analyzer import analyze_fitness_habits
 from utils.goal_recommender import recommend_weekly_goals
 import streamlit as st
@@ -816,6 +817,126 @@ if st.session_state.logged_in:
 else:
 
     st.info("Please log in to access your personalized workout planner.")
+    
+# ---------------- INTELLIGENT WORKOUT SCHEDULING RECOMMENDATIONS ----------------
+
+st.divider()
+
+st.header("📅 Intelligent Workout Scheduling Recommendations")
+
+st.write(
+    "Discover a suitable weekly workout schedule based on "
+    "your workout history, fitness goal and experience level."
+)
+
+if st.session_state.logged_in:
+
+    username = st.session_state.username
+
+    profile = get_fitness_profile(username)
+
+    fitness_goal = profile["fitness_goal"]
+    fitness_level = profile["fitness_level"]
+
+    available_days = st.slider(
+        "Choose your preferred workout days per week",
+        min_value=1,
+        max_value=7,
+        value=5,
+        key=f"smart_schedule_days_{username}"
+    )
+
+    if st.button("🤖 Generate Intelligent Workout Schedule"):
+
+        try:
+
+            schedule_data = recommend_workout_schedule(
+                history,
+                fitness_goal,
+                fitness_level,
+                available_days
+            )
+
+            st.session_state.smart_schedule = schedule_data
+
+            st.success(
+                "Your intelligent workout schedule is ready!"
+            )
+
+        except Exception as e:
+
+            st.error(
+                f"Unable to generate schedule: {e}"
+            )
+
+    if "smart_schedule" in st.session_state:
+
+        schedule_data = st.session_state.smart_schedule
+
+        st.subheader("🏋️ Your Recommended Weekly Schedule")
+
+        st.write(
+            f"**Fitness Goal:** {fitness_goal}"
+        )
+
+        st.write(
+            f"**Experience Level:** {fitness_level}"
+        )
+
+        col1, col2 = st.columns(2)
+
+        col1.metric(
+            "Workout Days",
+            len(schedule_data["recommended_workout_days"])
+        )
+
+        col2.metric(
+            "Rest Days",
+            len(schedule_data["recommended_rest_days"])
+        )
+
+        for day in schedule_data["schedule"]:
+
+            with st.container(border=True):
+
+                st.subheader(day["day"])
+
+                if day["status"] == "Workout Day":
+
+                    st.success("🏋️ Workout Day")
+
+                    st.write(
+                        f"**Recommended Activity:** {day['activity']}"
+                    )
+
+                    st.write(
+                        f"**Suggested Duration:** "
+                        f"{day['duration']} minutes"
+                    )
+
+                    st.caption(
+                        f"Historical workouts on this day: "
+                        f"{day['historical_workouts']}"
+                    )
+
+                else:
+
+                    st.info("🌿 Recovery / Rest Day")
+
+                    st.write(day["activity"])
+
+        st.caption(
+            "This schedule is a rule-based recommendation using "
+            "historical activity patterns and saved preferences. "
+            "Adjust it according to your recovery and availability."
+        )
+
+else:
+
+    st.info(
+        "Please log in to access intelligent workout scheduling."
+    )
+
 
 
 # ---------------- DISPLAY WEEKLY PLAN ----------------
