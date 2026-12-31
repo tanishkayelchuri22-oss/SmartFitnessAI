@@ -1,3 +1,4 @@
+
 import sqlite3
 import os
 import hashlib
@@ -7,15 +8,24 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DB_PATH = os.path.join(BASE_DIR, "data", "fitness.db")
 
 
+# ==========================================
+# DATABASE CONNECTION
+# ==========================================
+
 def get_db():
     os.makedirs(os.path.dirname(DB_PATH), exist_ok=True)
     return sqlite3.connect(DB_PATH)
 
 
+# ==========================================
+# INITIALIZE DATABASE
+# ==========================================
+
 def init_db():
     db = get_db()
     cur = db.cursor()
 
+    # Users table
     cur.execute("""
         CREATE TABLE IF NOT EXISTS users (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -25,6 +35,7 @@ def init_db():
         )
     """)
 
+    # Workouts table
     cur.execute("""
         CREATE TABLE IF NOT EXISTS workouts (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -38,52 +49,95 @@ def init_db():
         )
     """)
 
+    # Fitness profiles table
+    cur.execute("""
+        CREATE TABLE IF NOT EXISTS fitness_profiles (
+            username TEXT PRIMARY KEY,
+            fitness_goal TEXT DEFAULT 'General Fitness',
+            fitness_level TEXT DEFAULT 'Beginner',
+            preferred_duration INTEGER DEFAULT 30,
+            FOREIGN KEY (username) REFERENCES users(username)
+        )
+    """)
+
     db.commit()
     db.close()
 
 
+# ==========================================
+# PASSWORD SECURITY
+# ==========================================
+
 def hash_password(password):
     salt = secrets.token_bytes(16)
+
     hashed = hashlib.pbkdf2_hmac(
         "sha256",
         password.encode(),
         salt,
         100000
     )
+
     return salt.hex() + ":" + hashed.hex()
 
 
 def check_password(password, stored):
     salt, saved_hash = stored.split(":")
+
     hashed = hashlib.pbkdf2_hmac(
         "sha256",
         password.encode(),
         bytes.fromhex(salt),
         100000
     )
-    return secrets.compare_digest(hashed.hex(), saved_hash)
 
+    return secrets.compare_digest(
+        hashed.hex(),
+        saved_hash
+    )
+
+
+# ==========================================
+# USER REGISTRATION
+# ==========================================
 
 def create_user(name, username, password):
     try:
         db = get_db()
+
         db.execute(
-            "INSERT INTO users (name, username, password) VALUES (?, ?, ?)",
+            """
+            INSERT INTO users (name, username, password)
+            VALUES (?, ?, ?)
+            """,
             (name, username, hash_password(password))
         )
+
         db.commit()
         db.close()
+
         return True
+
     except sqlite3.IntegrityError:
         return False
 
 
+# ==========================================
+# USER LOGIN
+# ==========================================
+
 def login_user(username, password):
     db = get_db()
+
     row = db.execute(
-        "SELECT name, password FROM users WHERE username = ?",
+        """
+        SELECT name, password
+        FROM users
+        WHERE username = ?
+        """,
         (username,)
     ).fetchone()
+
     db.close()
 
     if row and check_password(password, row[1]):
@@ -92,36 +146,126 @@ def login_user(username, password):
     return None
 
 
-def save_workout(username, workout, category, duration, weight, calories, date):
+# ==========================================
+# SAVE WORKOUT
+# ==========================================
+
+def save_workout(
+    username,
+    workout,
+    category,
+    duration,
+    weight,
+    calories,
+    date
+):
     db = get_db()
 
-    db.execute("""
+    db.execute(
+        """
         INSERT INTO workouts
         (username, date, workout, category, duration, weight, calories)
         VALUES (?, ?, ?, ?, ?, ?, ?)
-    """, (
-        username,
-        date,
-        workout,
-        category,
-        duration,
-        weight,
-        calories
-    ))
+        """,
+        (
+            username,
+            date,
+            workout,
+            category,
+            duration,
+            weight,
+            calories
+        )
+    )
 
     db.commit()
     db.close()
 
 
+# ==========================================
+# GET WORKOUT HISTORY
+# ==========================================
+
 def get_workouts(username):
     db = get_db()
 
-    rows = db.execute("""
+    rows = db.execute(
+        """
         SELECT date, workout, category, duration, weight, calories
         FROM workouts
         WHERE username = ?
         ORDER BY id DESC
-    """, (username,)).fetchall()
+        """,
+        (username,)
+    ).fetchall()
 
     db.close()
+
     return rows
+
+
+# ==========================================
+# SAVE FITNESS PROFILE
+# ==========================================
+
+def save_fitness_profile(
+    username,
+    fitness_goal,
+    fitness_level,
+    preferred_duration
+):
+    db = get_db()
+
+    db.execute(
+        """
+        INSERT INTO fitness_profiles
+        (username, fitness_goal, fitness_level, preferred_duration)
+        VALUES (?, ?, ?, ?)
+
+        ON CONFLICT(username) DO UPDATE SET
+            fitness_goal = excluded.fitness_goal,
+            fitness_level = excluded.fitness_level,
+            preferred_duration = excluded.preferred_duration
+        """,
+        (
+            username,
+            fitness_goal,
+            fitness_level,
+            preferred_duration
+        )
+    )
+
+    db.commit()
+    db.close()
+
+
+# ==========================================
+# GET FITNESS PROFILE
+# ==========================================
+
+def get_fitness_profile(username):
+    db = get_db()
+
+    row = db.execute(
+        """
+        SELECT fitness_goal, fitness_level, preferred_duration
+        FROM fitness_profiles
+        WHERE username = ?
+        """,
+        (username,)
+    ).fetchone()
+
+    db.close()
+
+    if row:
+        return {
+            "fitness_goal": row[0],
+            "fitness_level": row[1],
+            "preferred_duration": row[2]
+        }
+
+    return {
+        "fitness_goal": "General Fitness",
+        "fitness_level": "Beginner",
+        "preferred_duration": 30
+    }
