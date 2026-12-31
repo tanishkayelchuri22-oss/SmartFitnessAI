@@ -431,11 +431,26 @@ if history:
 
     for row in history:
 
-        date, workout, category, duration, weight, calories = row
+        stored_date, workout, category, duration, weight, calories = row
+
+        try:
+            utc_time = datetime.strptime(
+                str(stored_date),
+                "%Y-%m-%d %H:%M"
+            ).replace(tzinfo=timezone.utc)
+
+            ist_time = utc_time.astimezone(
+                ZoneInfo("Asia/Kolkata")
+            )
+
+            display_date = ist_time.strftime("%Y-%m-%d %H:%M")
+
+        except (ValueError, TypeError):
+            display_date = str(stored_date)
 
         with st.container(border=True):
 
-            st.write(f"📅 **{date}**")
+            st.write(f"📅 **{display_date} IST**")
 
             st.write(f"🏋️ **Workout:** {workout}")
 
@@ -450,6 +465,7 @@ if history:
 else:
 
     st.info("No workouts saved yet.")
+
     
 # ---------------- FITNESS ANALYTICS DASHBOARD ----------------
 
