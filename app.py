@@ -411,7 +411,7 @@ if "last_workout" in st.session_state:
             w["duration"],
             w["weight"],
             w["calories"],
-            datetime.now().strftime("%Y-%m-%d %H:%M")
+            datetime.now(ZoneInfo("Asia/Kolkata")).strftime("%Y-%m-%d %H:%M")
         )
 
         st.success(
