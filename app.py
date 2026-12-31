@@ -1,14 +1,11 @@
-from zoneinfo import ZoneInfo
-from utils.streak import calculate_workout_streak
-from utils.recommender import generate_history_recommendations
-from utils.reports import generate_fitness_report
-from datetime import datetime, date as date_class, timedelta, timezone
-from utils.goals import calculate_goal_progress
-from utils.planner import generate_weekly_plan
-import pandas as pd
-from utils.analytics import calculate_fitness_analytics
+
 import streamlit as st
-from datetime import datetime
+import pandas as pd
+
+from datetime import datetime, date as date_class, timedelta, timezone
+from zoneinfo import ZoneInfo
+
+from utils.predictor import predict_exercise
 
 from utils.database import (
     init_db,
@@ -19,6 +16,13 @@ from utils.database import (
     save_fitness_profile,
     get_fitness_profile
 )
+
+from utils.analytics import calculate_fitness_analytics
+from utils.planner import generate_weekly_plan
+from utils.goals import calculate_goal_progress
+from utils.reports import generate_fitness_report
+from utils.recommender import generate_history_recommendations
+from utils.streak import calculate_workout_streak
 
 
 # ---------------- PAGE CONFIGURATION ----------------
@@ -412,7 +416,9 @@ if "last_workout" in st.session_state:
             w["duration"],
             w["weight"],
             w["calories"],
-            datetime.now(ZoneInfo("Asia/Kolkata")).strftime("%Y-%m-%d %H:%M")
+            datetime.now(ZoneInfo("Asia/Kolkata")).strftime(
+                "%Y-%m-%d %H:%M"
+            )
         )
 
         st.success(
@@ -452,22 +458,17 @@ if history:
         with st.container(border=True):
 
             st.write(f"📅 **{display_date} IST**")
-
             st.write(f"🏋️ **Workout:** {workout}")
-
             st.write(f"🔹 **Category:** {category}")
-
             st.write(f"⏱️ **Duration:** {duration} min")
-
             st.write(f"⚖️ **Weight:** {weight} kg")
-
             st.write(f"🔥 **Calories:** {calories:.0f}")
 
 else:
 
     st.info("No workouts saved yet.")
 
-    
+
 # ---------------- FITNESS ANALYTICS DASHBOARD ----------------
 
 st.divider()
@@ -482,6 +483,82 @@ st.write(
 if history:
 
     analytics = calculate_fitness_analytics(history)
+
+    # ---------------- SMART WORKOUT PROGRESS INSIGHTS ----------------
+
+    st.divider()
+
+    st.subheader("🧠 Smart Workout Progress Insights")
+
+    insights = analytics["insights"]
+
+    st.write(
+        "Compare your latest 7 days of fitness activity "
+        "with the previous 7 days."
+    )
+
+    col1, col2, col3 = st.columns(3)
+
+    col1.metric(
+        "Workout Change",
+        (
+            f"{insights['workout_change']}%"
+            if insights["workout_change"] is not None
+            else "No previous data"
+        )
+    )
+
+    col2.metric(
+        "Calorie Change",
+        (
+            f"{insights['calorie_change']}%"
+            if insights["calorie_change"] is not None
+            else "No previous data"
+        )
+    )
+
+    col3.metric(
+        "Duration Change",
+        (
+            f"{insights['duration_change']}%"
+            if insights["duration_change"] is not None
+            else "No previous data"
+        )
+    )
+
+    st.write("🏆 **Most Frequently Performed Category**")
+
+    st.success(insights["most_common_category"])
+
+    st.subheader("📅 Recent 7-Day Activity")
+
+    col1, col2, col3 = st.columns(3)
+
+    col1.metric("Workouts", insights["recent_workouts"])
+    col2.metric(
+        "Calories Burned",
+        f"{insights['recent_calories']} kcal"
+    )
+    col3.metric(
+        "Workout Duration",
+        f"{insights['recent_duration']} min"
+    )
+
+    st.subheader("📊 Previous 7-Day Activity")
+
+    col1, col2, col3 = st.columns(3)
+
+    col1.metric("Workouts", insights["previous_workouts"])
+    col2.metric(
+        "Calories Burned",
+        f"{insights['previous_calories']} kcal"
+    )
+    col3.metric(
+        "Workout Duration",
+        f"{insights['previous_duration']} min"
+    )
+
+    st.divider()
 
     # ---------------- SUMMARY METRICS ----------------
 
@@ -577,8 +654,10 @@ if history:
 else:
 
     st.info(
-        "Save some workouts to start viewing your fitness analytics!")
-  
+        "Save some workouts to start viewing your fitness analytics!"
+    )
+
+
 # ---------------- PERSONALIZED WEEKLY WORKOUT PLANNER ----------------
 
 st.divider()
@@ -594,7 +673,6 @@ if st.session_state.logged_in:
 
     username = st.session_state.username
 
-    # Load saved fitness profile
     profile = get_fitness_profile(username)
 
     goal_options = [
@@ -727,7 +805,8 @@ if "weekly_plan" in st.session_state:
             else:
 
                 st.info("Recovery day")
-                
+
+
 # ---------------- WEEKLY FITNESS GOAL TRACKER ----------------
 
 st.divider()
@@ -893,9 +972,11 @@ else:
     st.info(
         "Your fitness journey is underway. Keep building consistency!"
     )
-    # ==========================================
-# WEEKLY AND MONTHLY FITNESS REPORTS
-# ==========================================
+
+
+# ---------------- WEEKLY AND MONTHLY FITNESS REPORTS ----------------
+
+st.divider()
 
 st.header("📊 Weekly and Monthly Fitness Reports")
 
@@ -917,8 +998,14 @@ st.caption(
 )
 
 if report["total_workouts"] == 0:
-    st.info("No workout records found for this period. Save some workouts to generate your report.")
+
+    st.info(
+        "No workout records found for this period. "
+        "Save some workouts to generate your report."
+    )
+
 else:
+
     col1, col2, col3 = st.columns(3)
 
     col1.metric("Total Workouts", report["total_workouts"])
@@ -940,6 +1027,7 @@ else:
     st.subheader("Workout Category Distribution")
 
     if report["categories"]:
+
         category_data = pd.DataFrame(
             list(report["categories"].items()),
             columns=["Workout Category", "Number of Workouts"]
@@ -948,10 +1036,11 @@ else:
         st.bar_chart(
             category_data.set_index("Workout Category")
         )
-        # ==========================================
-# PERSONALIZED FITNESS RECOMMENDATIONS
-# ==========================================
 
+
+# ---------------- PERSONALIZED FITNESS RECOMMENDATIONS ----------------
+
+st.divider()
 
 st.header("🎯 Personalized Fitness Recommendations")
 
@@ -959,14 +1048,12 @@ if st.session_state.logged_in:
 
     username = st.session_state.username
 
-    # Load saved fitness preferences
     profile = get_fitness_profile(username)
 
     fitness_goal = profile["fitness_goal"]
     fitness_level = profile["fitness_level"]
     preferred_duration = profile["preferred_duration"]
 
-    # Generate profile-based and history-based recommendations
     history_recommendations = generate_history_recommendations(
         history,
         fitness_goal,
@@ -978,12 +1065,13 @@ if st.session_state.logged_in:
         st.info(f"💡 {recommendation}")
 
 else:
+
     st.warning("Please log in to view personalized recommendations.")
 
-    
-# ==========================================
-# WORKOUT STREAK TRACKER
-# ==========================================
+
+# ---------------- WORKOUT STREAK TRACKER ----------------
+
+st.divider()
 
 st.header("🔥 Workout Streak Tracker")
 
@@ -1013,19 +1101,24 @@ if st.session_state.logged_in:
     )
 
     if streak_data["last_workout_date"]:
+
         st.success(
             f"Last workout recorded: "
             f"{streak_data['last_workout_date']}"
         )
+
     else:
+
         st.info("Save your first workout to start your streak!")
 
 else:
+
     st.warning("Please log in to view your workout streak.")
-    
-# ==========================================
-# DOWNLOADABLE FITNESS REPORT
-# ==========================================
+
+
+# ---------------- DOWNLOADABLE FITNESS REPORT ----------------
+
+st.divider()
 
 st.header("📥 Download Your Fitness Report")
 
@@ -1062,14 +1155,17 @@ if st.session_state.logged_in:
         st.success("Your fitness report is ready to download.")
 
     else:
+
         st.info("Save some workouts before downloading your report.")
 
 else:
+
     st.warning("Please log in to download your fitness report.")
-    
-# ==========================================
-# ADVANCED WORKOUT HISTORY MANAGEMENT
-# ==========================================
+
+
+# ---------------- ADVANCED WORKOUT HISTORY MANAGEMENT ----------------
+
+st.divider()
 
 st.header("🔎 Advanced Workout History")
 
@@ -1110,6 +1206,7 @@ if st.session_state.logged_in:
         filtered_df = workout_df.copy()
 
         if search_text:
+
             filtered_df = filtered_df[
                 filtered_df["Workout"].astype(str).str.contains(
                     search_text,
@@ -1119,6 +1216,7 @@ if st.session_state.logged_in:
             ]
 
         if selected_category != "All Categories":
+
             filtered_df = filtered_df[
                 filtered_df["Category"] == selected_category
             ]
@@ -1137,14 +1235,15 @@ if st.session_state.logged_in:
             st.info("No workouts match your search or selected category.")
 
     else:
+
         st.info("No saved workout records available yet.")
 
 else:
+
     st.warning("Please log in to manage your workout history.")
-    
-# ==========================================
-# PERSONAL FITNESS PROFILE
-# ==========================================
+
+
+# ---------------- PERSONAL FITNESS PROFILE ----------------
 
 st.divider()
 
@@ -1157,6 +1256,7 @@ if st.session_state.logged_in:
     col1, col2 = st.columns(2)
 
     with col1:
+
         st.text_input(
             "Full Name",
             value=st.session_state.name,
@@ -1164,6 +1264,7 @@ if st.session_state.logged_in:
         )
 
     with col2:
+
         st.text_input(
             "Username",
             value=st.session_state.username,
@@ -1173,12 +1274,13 @@ if st.session_state.logged_in:
     st.success("Your personal fitness profile is active!")
 
 else:
-    st.info("Please log in to view your fitness profile.")
-    
 
-# ==========================================
-# FITNESS PREFERENCES - DATABASE CONNECTED
-# ==========================================
+    st.info("Please log in to view your fitness profile.")
+
+
+# ---------------- FITNESS PREFERENCES - DATABASE CONNECTED ----------------
+
+st.divider()
 
 st.subheader("🎯 My Fitness Preferences")
 
@@ -1186,7 +1288,6 @@ if st.session_state.logged_in:
 
     username = st.session_state.username
 
-    # Load saved preferences
     profile = get_fitness_profile(username)
 
     goal_options = [
@@ -1260,4 +1361,5 @@ if st.session_state.logged_in:
     st.write(f"⏱️ **Preferred Duration:** {preferred_duration} minutes")
 
 else:
+
     st.info("Please log in to manage your fitness preferences.")
