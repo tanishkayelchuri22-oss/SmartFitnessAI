@@ -1,3 +1,4 @@
+
 from datetime import datetime, timedelta
 
 
@@ -8,7 +9,6 @@ def generate_weekly_challenges(
 ):
 
     today = datetime.now().date()
-
     week_start = today - timedelta(days=today.weekday())
 
     weekly_workouts = 0
@@ -16,17 +16,17 @@ def generate_weekly_challenges(
     weekly_duration = 0.0
 
     for row in workout_history:
-
         try:
             workout_date = datetime.strptime(
                 str(row[0])[:10], "%Y-%m-%d"
             ).date()
 
             if week_start <= workout_date <= today:
-
                 weekly_workouts += 1
                 weekly_duration += float(row[3] or 0)
-                weekly_calories += float(row[4] or 0)
+
+                # Correct database index for calories
+                weekly_calories += float(row[5] or 0)
 
         except (ValueError, TypeError, IndexError):
             continue
@@ -50,13 +50,12 @@ def generate_weekly_challenges(
     }
 
     targets = dict(
-    level_targets.get(
-        fitness_level,
-        level_targets["Beginner"]
+        level_targets.get(
+            fitness_level,
+            level_targets["Beginner"]
+        )
     )
-)
-    level_targets["Beginner"]
-    
+
     if fitness_goal == "Weight Loss":
         targets["calories"] += 100
 
@@ -85,7 +84,6 @@ def generate_weekly_challenges(
     ]
 
     for challenge in challenges:
-
         challenge["progress"] = min(
             challenge["current"] / challenge["target"],
             1.0
