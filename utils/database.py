@@ -225,26 +225,29 @@ def save_fitness_profile(
     username,
     fitness_goal,
     fitness_level,
-    preferred_duration
+    preferred_duration,
+    body_weight
 ):
     db = get_db()
 
     db.execute(
         """
         INSERT INTO fitness_profiles
-        (username, fitness_goal, fitness_level, preferred_duration)
-        VALUES (?, ?, ?, ?)
+        (username, fitness_goal, fitness_level, preferred_duration, body_weight)
+        VALUES (?, ?, ?, ?, ?)
 
         ON CONFLICT(username) DO UPDATE SET
             fitness_goal = excluded.fitness_goal,
             fitness_level = excluded.fitness_level,
-            preferred_duration = excluded.preferred_duration
+            preferred_duration = excluded.preferred_duration,
+            body_weight = excluded.body_weight
         """,
         (
             username,
             fitness_goal,
             fitness_level,
-            preferred_duration
+            preferred_duration,
+            body_weight
         )
     )
 
@@ -261,7 +264,7 @@ def get_fitness_profile(username):
 
     row = db.execute(
         """
-        SELECT fitness_goal, fitness_level, preferred_duration
+        SELECT fitness_goal, fitness_level, preferred_duration, body_weight
         FROM fitness_profiles
         WHERE username = ?
         """,
@@ -274,11 +277,13 @@ def get_fitness_profile(username):
         return {
             "fitness_goal": row[0],
             "fitness_level": row[1],
-            "preferred_duration": row[2]
+            "preferred_duration": row[2],
+            "body_weight": row[3]
         }
 
     return {
         "fitness_goal": "General Fitness",
         "fitness_level": "Beginner",
-        "preferred_duration": 30
+        "preferred_duration": 30,
+        "body_weight": None
     }
