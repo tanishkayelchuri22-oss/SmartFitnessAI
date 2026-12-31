@@ -1,4 +1,5 @@
-
+from utils.streak import calculate_workout_streak
+from utils.performance import evaluate_workout_performance
 import streamlit as st
 import pandas as pd
 
