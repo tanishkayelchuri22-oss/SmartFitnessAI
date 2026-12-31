@@ -1,3 +1,5 @@
+
+from utils.streak import calculate_workout_streak
 from utils.recommender import generate_history_recommendations
 from utils.reports import generate_fitness_report
 from datetime import datetime, date as date_class, timedelta
@@ -908,3 +910,46 @@ if st.session_state.logged_in:
 
 else:
     st.warning("Please log in to view your personalized recommendations.")
+    
+# ==========================================
+# WORKOUT STREAK TRACKER
+# ==========================================
+
+st.header("🔥 Workout Streak Tracker")
+
+st.write(
+    "Track your consistency and celebrate your fitness progress."
+)
+
+if st.session_state.logged_in:
+
+    streak_data = calculate_workout_streak(history)
+
+    col1, col2, col3 = st.columns(3)
+
+    col1.metric(
+        "Current Streak",
+        f"{streak_data['current_streak']} days"
+    )
+
+    col2.metric(
+        "Longest Streak",
+        f"{streak_data['longest_streak']} days"
+    )
+
+    col3.metric(
+        "Active Workout Days",
+        streak_data["active_days"]
+    )
+
+    if streak_data["last_workout_date"]:
+        st.success(
+            f"Last workout recorded: "
+            f"{streak_data['last_workout_date']}"
+        )
+    else:
+        st.info("Save your first workout to start your streak!")
+
+else:
+    st.warning("Please log in to view your workout streak.")
+
