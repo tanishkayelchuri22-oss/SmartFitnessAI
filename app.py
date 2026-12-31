@@ -331,6 +331,7 @@ elif selected_page == "📅 Workout Planning":
     saved_goal = profile["fitness_goal"]
     saved_level = profile["fitness_level"]
     saved_duration = profile["preferred_duration"]
+    saved_weight = profile.get("body_weight")
 
     goal_index = goal_options.index(saved_goal) if saved_goal in goal_options else 2
     level_index = level_options.index(saved_level) if saved_level in level_options else 0
@@ -1053,25 +1054,39 @@ elif selected_page == "👤 My Profile":
         "Select your fitness experience",
         level_options, index=level_index, key=f"saved_level_{username}"
     )
-    preferred_duration = st.slider(
-        "Preferred workout duration (minutes)",
-        min_value=10, max_value=120,
-        value=max(10, min(120, int(saved_duration))),
-        step=5, key=f"saved_duration_{username}"
-    )
+     preferred_duration = st.slider(
+    "Preferred workout duration (minutes)",
+    min_value=10, max_value=120,
+    value=max(10, min(120, int(saved_duration))),
+    step=5, key=f"saved_duration_{username}"
+)
+
+body_weight = st.number_input(
+    "Body Weight (kg)",
+    min_value=20.0,
+    max_value=300.0,
+    value=float(saved_weight) if saved_weight is not None else 60.0,
+    step=0.5,
+    key=f"saved_weight_{username}"
+)
 
     if st.button("💾 Save Fitness Preferences"):
-        save_fitness_profile(
-            username, fitness_goal, fitness_level, preferred_duration
-        )
-        st.success("Your fitness preferences have been saved!")
-        st.rerun()
+    save_fitness_profile(
+        username,
+        fitness_goal,
+        fitness_level,
+        preferred_duration,
+        body_weight
+    )
+    st.success("Your fitness preferences have been saved!")
+    st.rerun()
 
     st.divider()
     st.subheader("📋 Your Fitness Profile Summary")
     st.write(f"🎯 **Fitness Goal:** {fitness_goal}")
     st.write(f"🏋️ **Experience Level:** {fitness_level}")
     st.write(f"⏱️ **Preferred Duration:** {preferred_duration} minutes")
+    st.write(f"⚖️ **Body Weight:** {body_weight} kg")
 
     # -----------------------------------------
     # INTELLIGENT WORKOUT SCHEDULING
