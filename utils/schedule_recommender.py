@@ -10,8 +10,8 @@ def recommend_workout_schedule(
     available_days=5
 ):
     """
-    Recommend a weekly workout schedule using historical
-    workout patterns and saved fitness preferences.
+    Recommend a weekly workout schedule using workout history,
+    fitness goal, fitness level and available workout days.
     """
 
     weekdays = [
@@ -19,7 +19,26 @@ def recommend_workout_schedule(
         "Thursday", "Friday", "Saturday", "Sunday"
     ]
 
-    available_days = max(1, min(int(available_days), 7))
+    # -------------------------------
+    # INPUT VALIDATION
+    # -------------------------------
+
+    try:
+        available_days = int(available_days)
+    except (ValueError, TypeError):
+        raise ValueError("Available days must be a number.")
+
+    if not 1 <= available_days <= 7:
+        raise ValueError("Available days must be between 1 and 7.")
+
+    if fitness_level not in [
+        "Beginner", "Intermediate", "Advanced"
+    ]:
+        fitness_level = "Beginner"
+
+    # -------------------------------
+    # ANALYZE WORKOUT HISTORY
+    # -------------------------------
 
     weekday_counts = Counter()
 
@@ -27,9 +46,11 @@ def recommend_workout_schedule(
     start_date = today - timedelta(days=27)
 
     for row in workout_history:
+
         try:
             workout_date = datetime.strptime(
-                str(row[0])[:10], "%Y-%m-%d"
+                str(row[0])[:10],
+                "%Y-%m-%d"
             ).date()
 
             if start_date <= workout_date <= today:
@@ -40,71 +61,101 @@ def recommend_workout_schedule(
         except (ValueError, TypeError, IndexError):
             continue
 
-    # Rank days using historical workout frequency.
-    ranked_days = sorted(
-        weekdays,
-        key=lambda day: weekday_counts.get(day, 0),
-        reverse=True
-    )
+    # -------------------------------
+    # SELECT WORKOUT DAYS
+    # -------------------------------
 
-    # Prefer days with historical activity, then fill remaining slots.
-    selected_days = ranked_days[:available_days]
+    # Prefer historically active days.
+    # If there is no history, distribute days across the week.
+    if sum(weekday_counts.values()) > 0:
 
-    # Keep schedule in Monday-to-Sunday order.
+        ranked_days = sorted(
+            weekdays,
+            key=lambda day: (
+                -weekday_counts.get(day, 0),
+                weekdays.index(day)
+            )
+        )
+
+        selected_days = ranked_days[:available_days]
+
+    else:
+
+        selected_indices = {
+            round(i * 6 / max(available_days - 1, 1))
+            for i in range(available_days)
+        } if available_days > 1 else {0}
+
+        selected_days = [
+            weekdays[index]
+            for index in sorted(selected_indices)
+        ]
+
+    # Keep Monday-to-Sunday order.
     selected_days = [
-        day for day in weekdays if day in selected_days
+        day for day in weekdays
+        if day in selected_days
     ]
 
     rest_days = [
-        day for day in weekdays if day not in selected_days
+        day for day in weekdays
+        if day not in selected_days
     ]
 
-    # Select activities according to the fitness goal.
+    # -------------------------------
+    # FITNESS GOAL ACTIVITIES
+    # -------------------------------
+
     activities = {
+
         "Weight Loss": [
-            "Cardio",
-            "Brisk Walking",
-            "Cycling",
-            "Strength Training",
-            "Cardio",
-            "Light Activity",
-            "Recovery"
+            ("Cardio", "Brisk walking or light jogging"),
+            ("Strength", "Full-body bodyweight exercises"),
+            ("Cardio", "Cycling or aerobic exercise"),
+            ("Strength", "Squats, lunges and push-ups"),
+            ("Cardio", "Low-impact cardio training"),
+            ("Strength", "Light resistance training"),
+            ("Cardio", "Steady-paced walking")
         ],
+
         "Muscle Gain": [
-            "Upper Body Strength",
-            "Lower Body Strength",
-            "Recovery",
-            "Full Body Strength",
-            "Core Training",
-            "Strength Training",
-            "Recovery"
+            ("Strength", "Upper-body resistance training"),
+            ("Strength", "Lower-body resistance training"),
+            ("Strength", "Full-body strength training"),
+            ("Strength", "Push-focused training"),
+            ("Strength", "Pull-focused training"),
+            ("Strength", "Core and stability training"),
+            ("Strength", "Light full-body resistance training")
         ],
+
         "Flexibility": [
-            "Yoga",
-            "Stretching",
-            "Mobility Training",
-            "Yoga",
-            "Stretching",
-            "Light Yoga",
-            "Recovery"
+            ("Yoga", "Gentle full-body yoga"),
+            ("Stretching", "Upper-body stretching"),
+            ("Mobility", "Hip and shoulder mobility"),
+            ("Yoga", "Balance and flexibility yoga"),
+            ("Stretching", "Full-body stretching"),
+            ("Mobility", "Joint mobility exercises"),
+            ("Yoga", "Relaxing yoga session")
         ],
+
         "Improve Endurance": [
-            "Cardio",
-            "Brisk Walking",
-            "Cycling",
-            "Endurance Training",
-            "Cardio",
-            "Light Activity",
-            "Recovery"
+            ("Cardio", "Brisk walking"),
+            ("Cardio", "Light jogging"),
+            ("Cardio", "Cycling"),
+            ("Strength", "Full-body strength training"),
+            ("Cardio", "Steady-paced aerobic training"),
+            ("Cardio", "Low-impact endurance training"),
+            ("Cardio", "Walking and cycling")
         ],
+
         "General Fitness": [
-            "Cardio",
-            "Strength Training",
-            "Walking",
-            "Recovery",
-            "Full Body Workout",
-            "Yoga",
-            "Light Activity"
+            ("Cardio", "Brisk walking"),
+            ("Strength", "Basic full-body strength training"),
+            ("Yoga", "Yoga and flexibility exercises"),
+            ("Cardio", "Light cycling"),
+            ("Strength", "Bodyweight exercises"),
+            ("Mobility", "Mobility and stretching"),
+            ("Cardio", "Light aerobic activity")
         ]
     }
 
@@ -113,28 +164,40 @@ def recommend_workout_schedule(
         activities["General Fitness"]
     )
 
-    # Adjust suggested session duration by experience level.
+    # -------------------------------
+    # LEVEL-BASED DURATION
+    # -------------------------------
+
     duration_by_level = {
         "Beginner": 30,
         "Intermediate": 45,
         "Advanced": 60
     }
 
-    duration = duration_by_level.get(
-        fitness_level, 30
-    )
+    duration = duration_by_level[fitness_level]
+
+    # -------------------------------
+    # GENERATE WEEKLY SCHEDULE
+    # -------------------------------
 
     schedule = []
+
+    workout_number = 0
 
     for index, day in enumerate(weekdays):
 
         if day in selected_days:
 
-            activity = weekly_activities[index]
+            category, activity = weekly_activities[
+                workout_number % len(weekly_activities)
+            ]
+
+            workout_number += 1
 
             schedule.append({
                 "day": day,
                 "status": "Workout Day",
+                "category": category,
                 "activity": activity,
                 "duration": duration,
                 "historical_workouts": weekday_counts.get(day, 0)
@@ -145,6 +208,7 @@ def recommend_workout_schedule(
             schedule.append({
                 "day": day,
                 "status": "Recovery / Rest Day",
+                "category": "Recovery",
                 "activity": "Rest or gentle recovery activity",
                 "duration": 0,
                 "historical_workouts": weekday_counts.get(day, 0)
@@ -157,4 +221,5 @@ def recommend_workout_schedule(
         "available_days": available_days,
         "historical_activity": dict(weekday_counts)
     }
+
 
