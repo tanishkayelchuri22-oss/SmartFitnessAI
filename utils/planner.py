@@ -1,9 +1,9 @@
-
 def generate_weekly_plan(
     goal,
     fitness_level,
     workout_duration,
-    available_days
+    available_days,
+    body_weight=None
 ):
     """
     Generate a personalized weekly fitness plan based on:
