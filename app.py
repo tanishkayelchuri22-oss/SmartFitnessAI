@@ -1,4 +1,4 @@
-
+from utils.fitness_monitor import monitor_fitness_consistency
 from utils.workout_adapter import adapt_workout_plan
 from utils.schedule_recommender import recommend_workout_schedule
 from utils.habit_analyzer import analyze_fitness_habits
@@ -1028,6 +1028,77 @@ if st.session_state.logged_in:
 else:
 
     st.info("Please log in to use workout adaptation.")
+    # ---------------- INTELLIGENT FITNESS RISK & CONSISTENCY MONITORING ----------------
+
+st.divider()
+
+st.header("🛡️ Intelligent Fitness Risk & Consistency Monitoring")
+
+st.write(
+    "Monitor your workout consistency, identify changes in activity "
+    "patterns and receive recommendations for maintaining a balanced routine."
+)
+
+if st.session_state.logged_in:
+
+    monitoring_data = monitor_fitness_consistency(history)
+
+    st.subheader("📊 Fitness Monitoring Overview")
+
+    col1, col2, col3 = st.columns(3)
+
+    col1.metric(
+        "Activity Status",
+        monitoring_data["consistency_status"]
+    )
+
+    col2.metric(
+        "Activity Level",
+        monitoring_data["risk_level"]
+    )
+
+    col3.metric(
+        "Recent Workouts",
+        monitoring_data["recent_workouts"]
+    )
+
+    col4, col5 = st.columns(2)
+
+    col4.metric(
+        "Active Days (Last 7 Days)",
+        monitoring_data["active_days"]
+    )
+
+    col5.metric(
+        "Activity Trend",
+        monitoring_data["trend"]
+    )
+
+    if monitoring_data["days_since_last_workout"] is not None:
+
+        st.write(
+            f'**Days since last workout:** '
+            f'{monitoring_data["days_since_last_workout"]}'
+        )
+
+    else:
+
+        st.write("**Days since last workout:** No workout recorded")
+
+    st.info(monitoring_data["alert"])
+
+    st.success(
+        f'**Recommendation:** {monitoring_data["recommendation"]}'
+    )
+
+    st.caption(
+        "This is a rule-based activity monitoring feature, not a "
+        "medical assessment or a diagnosis of overtraining."
+    )
+
+else:
+
+    st.info("Please log in to access fitness monitoring.")
 
 
 
