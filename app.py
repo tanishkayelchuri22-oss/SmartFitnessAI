@@ -578,7 +578,7 @@ else:
 
     st.info(
         "Save some workouts to start viewing your fitness analytics!")
-    
+  
 # ---------------- PERSONALIZED WEEKLY WORKOUT PLANNER ----------------
 
 st.divider()
@@ -587,67 +587,107 @@ st.title("🗓️ Personalized Weekly Workout Planner")
 
 st.write(
     "Generate a weekly workout schedule based on your "
-    "fitness goals, experience and available time."
+    "saved fitness preferences, experience and available time."
 )
 
-with st.container(border=True):
+if st.session_state.logged_in:
 
-    st.subheader("🎯 Customize Your Fitness Plan")
+    username = st.session_state.username
 
-    goal = st.selectbox(
-        "Select your fitness goal:",
-        [
-            "Weight Loss",
-            "Muscle Gain",
-            "General Fitness",
-            "Flexibility"
-        ]
+    # Load saved fitness profile
+    profile = get_fitness_profile(username)
+
+    goal_options = [
+        "Weight Loss",
+        "Muscle Gain",
+        "General Fitness",
+        "Flexibility",
+        "Improve Endurance"
+    ]
+
+    level_options = [
+        "Beginner",
+        "Intermediate",
+        "Advanced"
+    ]
+
+    saved_goal = profile["fitness_goal"]
+    saved_level = profile["fitness_level"]
+    saved_duration = profile["preferred_duration"]
+
+    goal_index = (
+        goal_options.index(saved_goal)
+        if saved_goal in goal_options else 2
     )
 
-    fitness_level = st.selectbox(
-        "Select your fitness level:",
-        [
-            "Beginner",
-            "Intermediate",
-            "Advanced"
-        ]
+    level_index = (
+        level_options.index(saved_level)
+        if saved_level in level_options else 0
     )
 
-    available_days = st.slider(
-        "How many days per week can you exercise?",
-        min_value=1,
-        max_value=7,
-        value=5
-    )
+    with st.container(border=True):
 
-    workout_duration = st.slider(
-        "Preferred workout duration (minutes):",
-        min_value=10,
-        max_value=120,
-        value=30
-    )
+        st.subheader("🎯 Customize Your Fitness Plan")
 
-    if st.button("✨ Generate My Weekly Plan"):
+        goal = st.selectbox(
+            "Select your fitness goal:",
+            goal_options,
+            index=goal_index,
+            key=f"planner_goal_{username}"
+        )
 
-        try:
+        fitness_level = st.selectbox(
+            "Select your fitness level:",
+            level_options,
+            index=level_index,
+            key=f"planner_level_{username}"
+        )
 
-            weekly_plan = generate_weekly_plan(
-                goal,
-                fitness_level,
-                workout_duration,
-                available_days
-            )
+        available_days = st.slider(
+            "How many days per week can you exercise?",
+            min_value=1,
+            max_value=7,
+            value=5,
+            key=f"planner_days_{username}"
+        )
 
-            st.session_state.weekly_plan = weekly_plan
+        workout_duration = st.slider(
+            "Preferred workout duration (minutes):",
+            min_value=10,
+            max_value=120,
+            value=max(10, min(120, int(saved_duration))),
+            step=5,
+            key=f"planner_duration_{username}"
+        )
 
-            st.session_state.plan_goal = goal
-            st.session_state.plan_level = fitness_level
+        if st.button("✨ Generate My Weekly Plan"):
 
-            st.success("Your personalized weekly plan is ready!")
+            try:
 
-        except Exception as e:
+                weekly_plan = generate_weekly_plan(
+                    goal,
+                    fitness_level,
+                    workout_duration,
+                    available_days
+                )
 
-            st.error(f"Unable to generate workout plan: {e}")
+                st.session_state.weekly_plan = weekly_plan
+                st.session_state.plan_goal = goal
+                st.session_state.plan_level = fitness_level
+
+                st.success(
+                    "Your personalized weekly plan is ready!"
+                )
+
+            except Exception as e:
+
+                st.error(
+                    f"Unable to generate workout plan: {e}"
+                )
+
+else:
+
+    st.info("Please log in to access your personalized workout planner.")
 
 
 # ---------------- DISPLAY WEEKLY PLAN ----------------
