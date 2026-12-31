@@ -1,3 +1,4 @@
+
 from datetime import datetime, timedelta
 
 
@@ -9,7 +10,7 @@ def recommend_weekly_goals(
 ):
     """
     Recommend realistic weekly fitness targets using
-    the user's workout history and saved fitness profile.
+    workout history and saved fitness profile.
     """
 
     today = datetime.now().date()
@@ -29,7 +30,6 @@ def recommend_weekly_goals(
         except (ValueError, TypeError):
             continue
 
-    # Default targets for users with little or no history
     if not recent_workouts:
         workouts_target = 3
         duration_target = preferred_duration * 3
@@ -58,7 +58,6 @@ def recommend_weekly_goals(
         calories_target = round(weekly_calories / 50) * 50
         calories_target = max(300, min(calories_target, 5000))
 
-    # Adjust recommendations according to fitness level
     if fitness_level == "Beginner":
         workouts_target = min(workouts_target, 4)
 
@@ -71,17 +70,40 @@ def recommend_weekly_goals(
             "Focus on consistent workouts and gradually increase "
             "weekly activity."
         ),
+
         "Muscle Gain": (
             "Prioritize regular strength-training sessions and "
             "allow enough recovery."
         ),
+
         "General Fitness": (
             "Maintain a balanced routine with different workout types."
         ),
+
         "Flexibility": (
             "Include regular stretching, yoga and mobility sessions."
+        ),
+
+        "Improve Endurance": (
+            "Focus on cardiovascular activities such as brisk walking, "
+            "jogging, cycling and swimming. Gradually increase workout "
+            "duration and intensity while allowing sufficient recovery."
         )
     }
+
+    # Endurance-specific weekly targets
+    if fitness_goal == "Improve Endurance":
+        workouts_target = max(3, workouts_target)
+        workouts_target = min(workouts_target, 5)
+
+        duration_target = max(
+            duration_target,
+            preferred_duration * workouts_target
+        )
+
+        duration_target = min(duration_target, 600)
+
+        calories_target = max(calories_target, 750)
 
     consistency_target = min(workouts_target, 7)
 
@@ -94,4 +116,6 @@ def recommend_weekly_goals(
             fitness_goal,
             "Build a balanced and consistent workout routine."
         )
+    }
+
     }
