@@ -1,5 +1,5 @@
 from utils.reports import generate_fitness_report
-from datetime import datetime, date, timedelta
+from datetime import datetime, date as date_class, timedelta
 from utils.goals import calculate_goal_progress
 from utils.planner import generate_weekly_plan
 import pandas as pd
@@ -710,7 +710,7 @@ with col3:
 
 # ---------------- CALCULATE THIS WEEK'S ACTIVITY ----------------
 
-today = date.today()
+today = date_class.today()
 week_start = today - timedelta(days=today.weekday())
 
 weekly_history = []
@@ -718,7 +718,7 @@ weekly_history = []
 for row in history:
 
     try:
-        workout_date = date.fromisoformat(str(row[0])[:10])
+        workout_date = date_class.fromisoformat(str(row[0])[:10])
 
         if week_start <= workout_date <= today:
             weekly_history.append(row)
