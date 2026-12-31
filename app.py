@@ -832,6 +832,4 @@ else:
     st.info(
         "Your fitness journey is underway. Keep building consistency!"
     )
-
-
     
