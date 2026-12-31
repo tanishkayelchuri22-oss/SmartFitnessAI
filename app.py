@@ -996,5 +996,81 @@ if st.session_state.logged_in:
 
 else:
     st.warning("Please log in to download your fitness report.")
+    
+# ==========================================
+# ADVANCED WORKOUT HISTORY MANAGEMENT
+# ==========================================
+
+st.header("🔎 Advanced Workout History")
+
+st.write(
+    "Search and filter your previously saved workout records."
+)
+
+if st.session_state.logged_in:
+
+    if history:
+
+        workout_df = pd.DataFrame(
+            history,
+            columns=[
+                "Date",
+                "Workout",
+                "Category",
+                "Duration (minutes)",
+                "Weight (kg)",
+                "Calories Burned"
+            ]
+        )
+
+        search_text = st.text_input(
+            "Search by workout name",
+            placeholder="Example: running, cycling, yoga"
+        )
+
+        categories = ["All Categories"] + sorted(
+            workout_df["Category"].dropna().astype(str).unique().tolist()
+        )
+
+        selected_category = st.selectbox(
+            "Filter by workout category",
+            categories
+        )
+
+        filtered_df = workout_df.copy()
+
+        if search_text:
+            filtered_df = filtered_df[
+                filtered_df["Workout"].astype(str).str.contains(
+                    search_text,
+                    case=False,
+                    na=False
+                )
+            ]
+
+        if selected_category != "All Categories":
+            filtered_df = filtered_df[
+                filtered_df["Category"] == selected_category
+            ]
+
+        st.subheader("Filtered Workout Records")
+
+        st.write(f"Matching records: {len(filtered_df)}")
+
+        st.dataframe(
+            filtered_df,
+            use_container_width=True,
+            hide_index=True
+        )
+
+        if filtered_df.empty:
+            st.info("No workouts match your search or selected category.")
+
+    else:
+        st.info("No saved workout records available yet.")
+
+else:
+    st.warning("Please log in to manage your workout history.")
+
 
 
