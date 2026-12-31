@@ -52,13 +52,26 @@ def init_db():
     # Fitness profiles table
     cur.execute("""
         CREATE TABLE IF NOT EXISTS fitness_profiles (
-            username TEXT PRIMARY KEY,
-            fitness_goal TEXT DEFAULT 'General Fitness',
-            fitness_level TEXT DEFAULT 'Beginner',
-            preferred_duration INTEGER DEFAULT 30,
-            FOREIGN KEY (username) REFERENCES users(username)
-        )
+    username TEXT PRIMARY KEY,
+    fitness_goal TEXT DEFAULT 'General Fitness',
+    fitness_level TEXT DEFAULT 'Beginner',
+    preferred_duration INTEGER DEFAULT 30,
+    body_weight REAL,
+    FOREIGN KEY (username) REFERENCES users(username)
+)
     """)
+        # Add body weight to existing databases if missing
+    columns = [
+        row[1]
+        for row in cur.execute(
+            "PRAGMA table_info(fitness_profiles)"
+        ).fetchall()
+    ]
+
+    if "body_weight" not in columns:
+        cur.execute(
+            "ALTER TABLE fitness_profiles ADD COLUMN body_weight REAL"
+        )
 
     db.commit()
     db.close()
