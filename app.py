@@ -1,3 +1,5 @@
+
+from utils.workout_adapter import adapt_workout_plan
 from utils.schedule_recommender import recommend_workout_schedule
 from utils.habit_analyzer import analyze_fitness_habits
 from utils.goal_recommender import recommend_weekly_goals
@@ -936,6 +938,96 @@ else:
     st.info(
         "Please log in to access intelligent workout scheduling."
     )
+    # ---------------- SMART WORKOUT ADAPTATION ENGINE ----------------
+
+st.divider()
+
+st.header("⚙️ Smart Workout Adaptation Engine")
+
+st.write(
+    "Get dynamically adjusted workout recommendations "
+    "based on your recent workout activity and fitness profile."
+)
+
+if st.session_state.logged_in:
+
+    username = st.session_state.username
+
+    profile = get_fitness_profile(username)
+
+    fitness_goal = profile["fitness_goal"]
+    fitness_level = profile["fitness_level"]
+    preferred_duration = profile["preferred_duration"]
+
+    if st.button("🤖 Adapt My Workout Plan"):
+
+        try:
+
+            adaptation = adapt_workout_plan(
+                history,
+                fitness_goal,
+                fitness_level,
+                preferred_duration
+            )
+
+            st.session_state.workout_adaptation = adaptation
+
+            st.success("Your workout plan has been adapted!")
+
+        except Exception as e:
+
+            st.error(f"Unable to adapt workout plan: {e}")
+
+    if "workout_adaptation" in st.session_state:
+
+        adaptation = st.session_state.workout_adaptation
+
+        st.subheader("📊 Your Workout Adaptation Results")
+
+        col1, col2, col3 = st.columns(3)
+
+        col1.metric(
+            "Adjustment",
+            adaptation["adjustment"]
+        )
+
+        col2.metric(
+            "Intensity",
+            adaptation["intensity"]
+        )
+
+        col3.metric(
+            "Suggested Duration",
+            f'{adaptation["recommended_duration"]} min'
+        )
+
+        st.write(
+            f'**Recent Workouts:** {adaptation["recent_workouts"]}'
+        )
+
+        st.write(
+            f'**Active Days:** {adaptation["active_days"]}'
+        )
+
+        st.info(adaptation["reason"])
+
+        st.write(
+            f'**Weekly Progress:** {adaptation["progress_note"]}'
+        )
+
+        st.success(
+            f'**Recovery Recommendation:** {adaptation["recovery_tip"]}'
+        )
+
+        st.caption(
+            "Recommendations are rule-based and use recorded workout "
+            "activity. They are not medical advice. Adjust exercise "
+            "according to your comfort and recovery."
+        )
+
+else:
+
+    st.info("Please log in to use workout adaptation.")
 
 
 
