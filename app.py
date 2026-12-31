@@ -1,3 +1,4 @@
+
 import streamlit as st
 from datetime import datetime
 
@@ -10,7 +11,23 @@ from utils.database import (
     get_workouts
 )
 
+
+# ---------------- PAGE CONFIGURATION ----------------
+
+st.set_page_config(
+    page_title="Smart Fitness AI Coach",
+    page_icon="🏋️",
+    layout="wide"
+)
+
+
+# ---------------- DATABASE INITIALIZATION ----------------
+
 init_db()
+
+
+# ---------------- SESSION STATE ----------------
+
 if "logged_in" not in st.session_state:
     st.session_state.logged_in = False
 
@@ -20,16 +37,8 @@ if "username" not in st.session_state:
 if "name" not in st.session_state:
     st.session_state.name = ""
 
-st.set_page_config(
-    page_title="Smart Fitness AI Coach",
-    page_icon="🏋️",
-    layout="wide"
-)
 
 # ---------------- LOGIN / SIGNUP ----------------
-
-if "logged_in" not in st.session_state:
-    st.session_state.logged_in = False
 
 if not st.session_state.logged_in:
 
@@ -39,9 +48,14 @@ if not st.session_state.logged_in:
     tab1, tab2 = st.tabs(["🔐 Login", "📝 Sign Up"])
 
     with tab1:
+
         st.subheader("Login")
 
-        username = st.text_input("Username", key="login_user")
+        username = st.text_input(
+            "Username",
+            key="login_user"
+        )
+
         password = st.text_input(
             "Password",
             type="password",
@@ -49,6 +63,7 @@ if not st.session_state.logged_in:
         )
 
         if st.button("Login"):
+
             name = login_user(username, password)
 
             if name:
@@ -56,24 +71,38 @@ if not st.session_state.logged_in:
                 st.session_state.username = username
                 st.session_state.name = name
                 st.rerun()
+
             else:
                 st.error("Invalid username or password.")
 
     with tab2:
+
         st.subheader("Create Account")
 
-        name = st.text_input("Full Name")
-        username = st.text_input("Choose Username")
+        name = st.text_input(
+            "Full Name",
+            key="signup_name"
+        )
+
+        username = st.text_input(
+            "Choose Username",
+            key="signup_user"
+        )
+
         password = st.text_input(
             "Create Password",
-            type="password"
+            type="password",
+            key="signup_pass"
         )
+
         confirm = st.text_input(
             "Confirm Password",
-            type="password"
+            type="password",
+            key="signup_confirm"
         )
 
         if st.button("Sign Up"):
+
             if not name or not username or not password:
                 st.warning("Please fill all fields.")
 
@@ -81,10 +110,14 @@ if not st.session_state.logged_in:
                 st.error("Passwords do not match.")
 
             elif len(password) < 6:
-                st.warning("Password must contain at least 6 characters.")
+                st.warning(
+                    "Password must contain at least 6 characters."
+                )
 
             elif create_user(name, username, password):
-                st.success("Account created successfully! Please login.")
+                st.success(
+                    "Account created successfully! Please login."
+                )
 
             else:
                 st.error("Username already exists.")
@@ -95,14 +128,21 @@ if not st.session_state.logged_in:
 # ---------------- LOGGED IN APP ----------------
 
 st.sidebar.success(
-    f" Welcome, {st.session_state.name}"
+    f"Welcome, {st.session_state.name}"
 )
 
 if st.sidebar.button("Logout"):
+
     st.session_state.logged_in = False
-    st.session_state.pop("username", None)
-    st.session_state.pop("name", None)
+    st.session_state.username = ""
+    st.session_state.name = ""
+
+    st.session_state.pop("last_workout", None)
+
     st.rerun()
+
+
+# ---------------- USER SETTINGS ----------------
 
 st.sidebar.header("⚙️ User Settings")
 
@@ -147,49 +187,120 @@ user_input = st.text_input(
 if st.button("Predict Exercise"):
 
     if not user_input.strip():
+
         st.warning("Please enter a workout description.")
 
     else:
+
         try:
+
             exercise, method = predict_exercise(user_input)
 
             text = user_input.lower()
 
-            if any(x in text for x in ["walking", "walk", "slow walk"]):
+            # ---------------- YOGA DETECTION ----------------
+
+            yoga_keywords = [
+                "yoga",
+                "yoga pose",
+                "yoga poses",
+                "surya namaskar",
+                "sun salutation",
+                "hatha yoga",
+                "vinyasa yoga",
+                "ashtanga yoga",
+                "power yoga",
+                "yoga session",
+                "yoga practice",
+                "yoga breathing",
+                "pranayama",
+                "meditation"
+            ]
+
+            if any(keyword in text for keyword in yoga_keywords):
+
+                exercise = "Yoga"
+                method = "Yoga Keyword Detection"
+
+
+            # ---------------- CALORIE ESTIMATION ----------------
+
+            if any(
+                x in text
+                for x in ["walking", "walk", "slow walk"]
+            ):
                 met = 3.5
-            elif any(x in text for x in ["running", "run", "jogging", "jog"]):
+
+            elif any(
+                x in text
+                for x in ["running", "run", "jogging", "jog"]
+            ):
                 met = 8.0
-            elif any(x in text for x in ["cycling", "bike", "biking"]):
+
+            elif any(
+                x in text
+                for x in ["cycling", "bike", "biking"]
+            ):
                 met = 7.5
-            elif any(x in text for x in ["swimming", "swim"]):
+
+            elif any(
+                x in text
+                for x in ["swimming", "swim"]
+            ):
                 met = 6.0
+
             elif exercise == "Strength":
                 met = 6.0
+
             elif exercise == "Powerlifting":
                 met = 6.0
+
             elif exercise == "Olympic Weightlifting":
                 met = 6.0
+
             elif exercise == "Plyometrics":
                 met = 8.0
+
             elif exercise == "Stretching":
                 met = 3.0
+
+            elif exercise == "Yoga":
+                met = 3.0
+
             elif exercise == "Strongman":
                 met = 7.0
+
             else:
                 met = 5.0
 
-            calories = met * 3.5 * weight / 200 * duration
+
+            # ---------------- CALCULATE CALORIES ----------------
+
+            calories = (
+                met * 3.5 * weight / 200 * duration
+            )
+
+
+            # ---------------- STORE PREDICTION ----------------
 
             st.session_state.last_workout = {
+
                 "workout": user_input,
+
                 "category": exercise,
+
                 "method": method,
+
                 "duration": duration,
+
                 "weight": weight,
+
                 "calories": calories
+
             }
 
         except Exception as e:
+
             st.error(f"Prediction error: {e}")
 
 
@@ -212,50 +323,76 @@ if "last_workout" in st.session_state:
         f"{w['calories']:.0f} Calories"
     )
 
+
+    # ---------------- WORKOUT RECOMMENDATIONS ----------------
+
     recommendations = {
+
         "Cardio": [
             "Keep a steady pace.",
             "Stay hydrated.",
             "Include 5–10 minutes of cooldown."
         ],
+
         "Strength": [
             "Focus on proper form.",
             "Rest between sets.",
             "Increase weight gradually."
         ],
+
         "Powerlifting": [
             "Warm up thoroughly.",
             "Prioritize technique.",
             "Allow adequate recovery."
         ],
+
         "Olympic Weightlifting": [
             "Practice technique with manageable weight.",
             "Warm up shoulders and hips.",
             "Avoid sacrificing form for weight."
         ],
+
         "Plyometrics": [
             "Use proper landing technique.",
             "Keep repetitions controlled.",
             "Rest between explosive sets."
         ],
+
         "Stretching": [
             "Hold stretches comfortably.",
             "Avoid bouncing.",
             "Breathe normally."
         ],
+
+        "Yoga": [
+            "Focus on controlled breathing throughout your session.",
+            "Practice poses according to your flexibility level.",
+            "Maintain proper alignment and avoid forcing difficult poses.",
+            "Stay hydrated and relax between poses."
+        ],
+
         "Strongman": [
             "Use controlled movements.",
             "Protect your lower back.",
             "Take sufficient rest."
         ]
+
     }
+
+
+    # ---------------- DISPLAY RECOMMENDATIONS ----------------
 
     st.subheader("💡 AI Workout Recommendations")
 
     for item in recommendations.get(w["category"], []):
+
         st.write("•", item)
 
+
     st.divider()
+
+
+    # ---------------- SAVE WORKOUT ----------------
 
     if st.button("💾 Save Workout"):
 
@@ -269,7 +406,9 @@ if "last_workout" in st.session_state:
             datetime.now().strftime("%Y-%m-%d %H:%M")
         )
 
-        st.success("✅ Workout saved to your history!")
+        st.success(
+            "✅ Workout saved to your history!"
+        )
 
 
 # ---------------- WORKOUT HISTORY ----------------
@@ -283,18 +422,23 @@ history = get_workouts(st.session_state.username)
 if history:
 
     for row in history:
+
         date, workout, category, duration, weight, calories = row
 
         with st.container(border=True):
 
             st.write(f"📅 **{date}**")
+
             st.write(f"🏋️ **Workout:** {workout}")
+
             st.write(f"🔹 **Category:** {category}")
+
             st.write(f"⏱️ **Duration:** {duration} min")
+
             st.write(f"⚖️ **Weight:** {weight} kg")
+
             st.write(f"🔥 **Calories:** {calories:.0f}")
 
 else:
-    st.info("No workouts saved yet.")
 
-          
+    st.info("No workouts saved yet.")
