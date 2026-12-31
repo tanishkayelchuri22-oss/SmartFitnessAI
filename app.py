@@ -384,16 +384,17 @@ elif selected_page == "📅 Workout Planning":
                 st.subheader(day["day"])
                 st.write(f"**Category:** {day['category']}")
                 st.write(f"**Activity:** {day['activity']}")
-                if day["duration"] > 0:
+                                if day["duration"] > 0:
                     st.write(f"**Duration:** {day['duration']} minutes")
 
                     if day.get("estimated_calories") is not None:
-                       st.write(
-                           f"🔥 **Estimated Calories Burned:** "
-                           f"{day['estimated_calories']} kcal"
-                      )
-else:
-    st.info("Recovery day")
+                        st.write(
+                            f"🔥 **Estimated Calories Burned:** "
+                            f"{day['estimated_calories']} kcal"
+                        )
+                else:
+                    st.info("Recovery day")
+           
 
     st.divider()
     st.header("📅 Intelligent Workout Scheduling Recommendations")
