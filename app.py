@@ -952,4 +952,49 @@ if st.session_state.logged_in:
 
 else:
     st.warning("Please log in to view your workout streak.")
+    
+# ==========================================
+# DOWNLOADABLE FITNESS REPORT
+# ==========================================
+
+st.header("📥 Download Your Fitness Report")
+
+st.write(
+    "Download your saved workout history for personal tracking "
+    "and further analysis."
+)
+
+if st.session_state.logged_in:
+
+    if history:
+
+        report_df = pd.DataFrame(
+            history,
+            columns=[
+                "Date",
+                "Workout",
+                "Category",
+                "Duration (minutes)",
+                "Weight (kg)",
+                "Calories Burned"
+            ]
+        )
+
+        csv_data = report_df.to_csv(index=False).encode("utf-8")
+
+        st.download_button(
+            label="📥 Download Workout History (CSV)",
+            data=csv_data,
+            file_name="fitness_workout_report.csv",
+            mime="text/csv"
+        )
+
+        st.success("Your fitness report is ready to download.")
+
+    else:
+        st.info("Save some workouts before downloading your report.")
+
+else:
+    st.warning("Please log in to download your fitness report.")
+
 
