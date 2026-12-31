@@ -1,3 +1,4 @@
+from utils.habit_analyzer import analyze_fitness_habits
 from utils.goal_recommender import recommend_weekly_goals
 import streamlit as st
 import pandas as pd
@@ -856,6 +857,78 @@ if "weekly_plan" in st.session_state:
                 st.info("Recovery day")
 
 
+# ---------------- AI-BASED FITNESS HABIT ANALYSIS ----------------
+
+st.divider()
+
+st.header("🧠 AI-Based Fitness Habit Analysis")
+
+st.write(
+    "Understand your workout habits, identify activity patterns "
+    "and discover ways to improve fitness consistency."
+)
+
+habit_data = analyze_fitness_habits(history)
+
+col1, col2, col3 = st.columns(3)
+
+col1.metric(
+    "Active Workout Days",
+    f"{habit_data['active_days']} / 28"
+)
+
+col2.metric(
+    "Workout Consistency",
+    f"{habit_data['consistency']}%"
+)
+
+col3.metric(
+    "Habit Level",
+    habit_data["habit_level"]
+)
+
+st.progress(
+    habit_data["consistency"] / 100
+)
+
+st.subheader("📅 Your Workout Patterns")
+
+col1, col2 = st.columns(2)
+
+col1.metric(
+    "Most Active Day",
+    habit_data["most_active_day"]
+)
+
+col2.metric(
+    "Least Active Day",
+    habit_data["least_active_day"]
+)
+
+st.write(
+    f"🏋️ **Favorite Workout Category:** "
+    f"{habit_data['favorite_category']}"
+)
+
+st.write(
+    f"⏱️ **Average Workout Duration:** "
+    f"{habit_data['average_duration']} minutes"
+)
+
+st.subheader("🔍 Fitness Habit Insights")
+
+for insight in habit_data["insights"]:
+    st.info(insight)
+
+st.subheader("💡 Suggestions to Improve Your Habits")
+
+for suggestion in habit_data["suggestions"]:
+    st.success(suggestion)
+
+st.caption(
+    "Habit analysis is based on saved workout records from "
+    "the last 28 days. It is a descriptive, rule-based analysis."
+)
 
 # ---------------- WEEKLY FITNESS GOAL TRACKER ----------------
 
