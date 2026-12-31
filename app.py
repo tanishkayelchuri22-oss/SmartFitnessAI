@@ -1,3 +1,4 @@
+from utils.recommender import generate_history_recommendations
 from utils.reports import generate_fitness_report
 from datetime import datetime, date as date_class, timedelta
 from utils.goals import calculate_goal_progress
@@ -888,3 +889,22 @@ else:
         st.bar_chart(
             category_data.set_index("Workout Category")
         )
+        # ==========================================
+# PERSONALIZED FITNESS RECOMMENDATIONS
+# ==========================================
+
+st.header("🎯 Personalized Fitness Recommendations")
+
+st.write(
+    "Recommendations generated using your saved workout history."
+)
+
+if st.session_state.logged_in:
+
+    history_recommendations = generate_history_recommendations(history)
+
+    for recommendation in history_recommendations:
+        st.info(f"💡 {recommendation}")
+
+else:
+    st.warning("Please log in to view your personalized recommendations.")
