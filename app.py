@@ -1120,6 +1120,53 @@ if st.session_state.logged_in:
 
 else:
     st.info("Please log in to view your fitness profile.")
+    
+# ==========================================
+# FITNESS PREFERENCES
+# ==========================================
+
+st.subheader("🎯 My Fitness Preferences")
+
+if st.session_state.logged_in:
+
+    fitness_goal = st.selectbox(
+        "What is your fitness goal?",
+        [
+            "Weight Loss",
+            "Muscle Gain",
+            "General Fitness",
+            "Flexibility",
+            "Improve Endurance"
+        ],
+        key="profile_fitness_goal"
+    )
+
+    fitness_level = st.selectbox(
+        "Select your fitness experience",
+        [
+            "Beginner",
+            "Intermediate",
+            "Advanced"
+        ],
+        key="profile_fitness_level"
+    )
+
+    preferred_duration = st.slider(
+        "Preferred workout duration (minutes)",
+        min_value=10,
+        max_value=120,
+        value=30,
+        step=5,
+        key="profile_workout_duration"
+    )
+
+    st.subheader("Your Fitness Profile Summary")
+
+    st.write(f"🎯 **Fitness Goal:** {fitness_goal}")
+    st.write(f"🏋️ **Experience Level:** {fitness_level}")
+    st.write(f"⏱️ **Preferred Duration:** {preferred_duration} minutes")
+
+
 
 
 
