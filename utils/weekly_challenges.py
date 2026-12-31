@@ -49,11 +49,14 @@ def generate_weekly_challenges(
         }
     }
 
-    targets = level_targets.get(
+    targets = dict(
+    level_targets.get(
         fitness_level,
         level_targets["Beginner"]
     )
-
+)
+    level_targets["Beginner"]
+    
     if fitness_goal == "Weight Loss":
         targets["calories"] += 100
 
