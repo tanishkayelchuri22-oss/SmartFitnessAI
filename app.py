@@ -1054,17 +1054,21 @@ elif selected_page == "👤 My Profile":
         "Select your fitness experience",
         level_options, index=level_index, key=f"saved_level_{username}"
     )
-     preferred_duration = st.slider(
-    "Preferred workout duration (minutes)",
-    min_value=10, max_value=120,
-    value=max(10, min(120, int(saved_duration))),
-    step=5, key=f"saved_duration_{username}"
-)
+         preferred_duration = st.slider(
+        "Preferred workout duration (minutes)",
+        min_value=10, max_value=120,
+        value=max(10, min(120, int(saved_duration))),
+        step=5, key=f"saved_duration_{username}"
+    )
 
-body_weight = st.number_input(
-    "Body Weight (kg)",
-    min_value=20.0,
-    max_value=300.0,
+    body_weight = st.number_input(
+        "Body Weight (kg)",
+        min_value=20.0,
+        max_value=300.0,
+        value=float(saved_weight) if saved_weight is not None else 60.0,
+        step=0.5,
+        key=f"saved_weight_{username}"
+    )
     value=float(saved_weight) if saved_weight is not None else 60.0,
     step=0.5,
     key=f"saved_weight_{username}"
