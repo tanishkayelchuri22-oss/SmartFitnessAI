@@ -2,7 +2,7 @@ from zoneinfo import ZoneInfo
 from utils.streak import calculate_workout_streak
 from utils.recommender import generate_history_recommendations
 from utils.reports import generate_fitness_report
-from datetime import datetime, date as date_class, timedelta
+from datetime import datetime, date as date_class, timedelta, timezone
 from utils.goals import calculate_goal_progress
 from utils.planner import generate_weekly_plan
 import pandas as pd
