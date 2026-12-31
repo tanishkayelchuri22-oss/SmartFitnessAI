@@ -10,13 +10,14 @@ from utils.analytics import calculate_fitness_analytics
 import streamlit as st
 from datetime import datetime
 
-from utils.predictor import predict_exercise
 from utils.database import (
     init_db,
     create_user,
     login_user,
     save_workout,
-    get_workouts
+    get_workouts,
+    save_fitness_profile,
+    get_fitness_profile
 )
 
 
