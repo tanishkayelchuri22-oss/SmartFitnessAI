@@ -361,8 +361,13 @@ elif selected_page == "📅 Workout Planning":
         if st.button("✨ Generate My Weekly Plan"):
             try:
                 weekly_plan = generate_weekly_plan(
-                    goal, fitness_level, workout_duration, available_days
-                )
+    goal,
+    fitness_level,
+    workout_duration,
+    available_days,
+    profile.get("body_weight")
+)
+                
                 st.session_state.weekly_plan = weekly_plan
                 st.session_state.plan_goal = goal
                 st.session_state.plan_level = fitness_level
@@ -381,8 +386,14 @@ elif selected_page == "📅 Workout Planning":
                 st.write(f"**Activity:** {day['activity']}")
                 if day["duration"] > 0:
                     st.write(f"**Duration:** {day['duration']} minutes")
-                else:
-                    st.info("Recovery day")
+
+                    if day.get("estimated_calories") is not None:
+                       st.write(
+                           f"🔥 **Estimated Calories Burned:** "
+                           f"{day['estimated_calories']} kcal"
+                      )
+else:
+    st.info("Recovery day")
 
     st.divider()
     st.header("📅 Intelligent Workout Scheduling Recommendations")
