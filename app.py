@@ -469,12 +469,25 @@ if "last_workout" in st.session_state:
 
 
 # ---------------- WORKOUT HISTORY ----------------
+if selected_page == "📋 Workout History":
+
+
+
 
 st.divider()
 
+
+
+
 st.subheader("📋 My Workout History")
 
+
+
+
 history = get_workouts(st.session_state.username)
+
+
+
 
 if history:
 
@@ -512,15 +525,28 @@ else:
 
 
 # ---------------- FITNESS ANALYTICS DASHBOARD ----------------
+if selected_page == "📊 Analytics & Reports":
+
+
+
 
 st.divider()
 
+
+
+
 st.title("📊 Fitness Analytics Dashboard")
+
+
+
 
 st.write(
     "Track your workout performance and monitor "
     "your fitness activity over time."
 )
+
+
+
 
 if history:
 
