@@ -1,5 +1,4 @@
-from utils.streak import calculate_workout_streak
-from utils.performance import evaluate_workout_performance
+
 import streamlit as st
 import pandas as pd
 
@@ -24,6 +23,7 @@ from utils.goals import calculate_goal_progress
 from utils.reports import generate_fitness_report
 from utils.recommender import generate_history_recommendations
 from utils.streak import calculate_workout_streak
+from utils.performance import evaluate_workout_performance
 
 
 # ---------------- PAGE CONFIGURATION ----------------
@@ -300,15 +300,10 @@ if st.button("Predict Exercise"):
             st.session_state.last_workout = {
 
                 "workout": user_input,
-
                 "category": exercise,
-
                 "method": method,
-
                 "duration": duration,
-
                 "weight": weight,
-
                 "calories": calories
 
             }
@@ -557,6 +552,59 @@ if history:
     col3.metric(
         "Workout Duration",
         f"{insights['previous_duration']} min"
+    )
+
+    # ---------------- WORKOUT PERFORMANCE EVALUATION ----------------
+
+    st.divider()
+
+    st.subheader("🏆 AI-Based Workout Performance Evaluation")
+
+    performance = evaluate_workout_performance(history)
+
+    st.write(
+        "Evaluate your saved workout activity over the last 30 days. "
+        "Your score is based on workout consistency, frequency, "
+        "duration and estimated calorie expenditure."
+    )
+
+    col1, col2, col3 = st.columns(3)
+
+    col1.metric(
+        "Performance Score",
+        f"{performance['score']}/100"
+    )
+
+    col2.metric(
+        "Performance Level",
+        performance["level"]
+    )
+
+    col3.metric(
+        "Active Days",
+        performance.get("active_days", 0)
+    )
+
+    st.progress(performance["score"] / 100)
+
+    st.subheader("💪 Your Fitness Strengths")
+
+    for item in performance["strengths"]:
+        st.success(item)
+
+    st.subheader("🎯 Areas for Improvement")
+
+    for item in performance["improvements"]:
+        st.info(item)
+
+    st.subheader("💡 Personalized Performance Recommendations")
+
+    for item in performance["recommendations"]:
+        st.write("•", item)
+
+    st.caption(
+        "Note: This is a rule-based fitness performance evaluation, "
+        "not a medical assessment or an ML-generated prediction."
     )
 
     st.divider()
