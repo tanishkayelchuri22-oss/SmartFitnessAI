@@ -952,21 +952,34 @@ else:
 # PERSONALIZED FITNESS RECOMMENDATIONS
 # ==========================================
 
-st.header("🎯 Personalized Fitness Recommendations")
 
-st.write(
-    "Recommendations generated using your saved workout history."
-)
+st.header("🎯 Personalized Fitness Recommendations")
 
 if st.session_state.logged_in:
 
-    history_recommendations = generate_history_recommendations(history)
+    username = st.session_state.username
+
+    # Load saved fitness preferences
+    profile = get_fitness_profile(username)
+
+    fitness_goal = profile["fitness_goal"]
+    fitness_level = profile["fitness_level"]
+    preferred_duration = profile["preferred_duration"]
+
+    # Generate profile-based and history-based recommendations
+    history_recommendations = generate_history_recommendations(
+        history,
+        fitness_goal,
+        fitness_level,
+        preferred_duration
+    )
 
     for recommendation in history_recommendations:
         st.info(f"💡 {recommendation}")
 
 else:
-    st.warning("Please log in to view your personalized recommendations.")
+    st.warning("Please log in to view personalized recommendations.")
+
     
 # ==========================================
 # WORKOUT STREAK TRACKER
