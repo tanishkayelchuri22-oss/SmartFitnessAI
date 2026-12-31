@@ -556,3 +556,113 @@ else:
     st.info(
         "Save some workouts to start viewing your fitness analytics!")
     
+# ---------------- PERSONALIZED WEEKLY WORKOUT PLANNER ----------------
+
+st.divider()
+
+st.title("🗓️ Personalized Weekly Workout Planner")
+
+st.write(
+    "Generate a weekly workout schedule based on your "
+    "fitness goals, experience and available time."
+)
+
+with st.container(border=True):
+
+    st.subheader("🎯 Customize Your Fitness Plan")
+
+    goal = st.selectbox(
+        "Select your fitness goal:",
+        [
+            "Weight Loss",
+            "Muscle Gain",
+            "General Fitness",
+            "Flexibility"
+        ]
+    )
+
+    fitness_level = st.selectbox(
+        "Select your fitness level:",
+        [
+            "Beginner",
+            "Intermediate",
+            "Advanced"
+        ]
+    )
+
+    available_days = st.slider(
+        "How many days per week can you exercise?",
+        min_value=1,
+        max_value=7,
+        value=5
+    )
+
+    workout_duration = st.slider(
+        "Preferred workout duration (minutes):",
+        min_value=10,
+        max_value=120,
+        value=30
+    )
+
+    if st.button("✨ Generate My Weekly Plan"):
+
+        try:
+
+            weekly_plan = generate_weekly_plan(
+                goal,
+                fitness_level,
+                workout_duration,
+                available_days
+            )
+
+            st.session_state.weekly_plan = weekly_plan
+
+            st.session_state.plan_goal = goal
+            st.session_state.plan_level = fitness_level
+
+            st.success("Your personalized weekly plan is ready!")
+
+        except Exception as e:
+
+            st.error(f"Unable to generate workout plan: {e}")
+
+
+# ---------------- DISPLAY WEEKLY PLAN ----------------
+
+if "weekly_plan" in st.session_state:
+
+    st.subheader("📅 Your Weekly Fitness Schedule")
+
+    st.write(
+        f"**Fitness Goal:** {st.session_state.plan_goal}"
+    )
+
+    st.write(
+        f"**Fitness Level:** {st.session_state.plan_level}"
+    )
+
+    for day in st.session_state.weekly_plan:
+
+        with st.container(border=True):
+
+            st.subheader(day["day"])
+
+            st.write(
+                f"**Category:** {day['category']}"
+            )
+
+            st.write(
+                f"**Activity:** {day['activity']}"
+            )
+
+            if day["duration"] > 0:
+
+                st.write(
+                    f"**Duration:** {day['duration']} minutes"
+                )
+
+            else:
+
+                st.info("Recovery day")
+
+    
