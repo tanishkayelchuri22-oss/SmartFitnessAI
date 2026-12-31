@@ -117,5 +117,3 @@ def recommend_weekly_goals(
             "Build a balanced and consistent workout routine."
         )
     }
-
-    }
