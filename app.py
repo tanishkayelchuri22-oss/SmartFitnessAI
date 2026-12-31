@@ -1,4 +1,4 @@
-
+from utils.goal_recommender import recommend_weekly_goals
 import streamlit as st
 import pandas as pd
 
@@ -856,6 +856,7 @@ if "weekly_plan" in st.session_state:
                 st.info("Recovery day")
 
 
+
 # ---------------- WEEKLY FITNESS GOAL TRACKER ----------------
 
 st.divider()
@@ -865,6 +866,52 @@ st.title("🎯 Weekly Fitness Goal Tracker")
 st.write(
     "Set weekly fitness targets and monitor your progress "
     "using your saved workout records."
+)
+
+# Load saved fitness preferences
+profile = get_fitness_profile(st.session_state.username)
+
+fitness_goal = profile["fitness_goal"]
+fitness_level = profile["fitness_level"]
+preferred_duration = profile["preferred_duration"]
+
+# Generate intelligent weekly goal recommendations
+recommended_goals = recommend_weekly_goals(
+    history,
+    fitness_goal,
+    fitness_level,
+    preferred_duration
+)
+
+st.subheader("🤖 Intelligent Weekly Goal Recommendations")
+
+st.write(
+    "These suggested targets are calculated using your recent "
+    "28-day workout history and saved fitness preferences."
+)
+
+col1, col2, col3 = st.columns(3)
+
+col1.metric(
+    "Recommended Workouts",
+    f"{recommended_goals['workouts_target']} per week"
+)
+
+col2.metric(
+    "Recommended Calories",
+    f"{recommended_goals['calories_target']} kcal"
+)
+
+col3.metric(
+    "Recommended Duration",
+    f"{recommended_goals['duration_target']} min"
+)
+
+st.info(recommended_goals["goal_tip"])
+
+st.caption(
+    "These are approximate activity targets, not medical or "
+    "guaranteed calorie-burn recommendations."
 )
 
 st.subheader("Set Your Weekly Targets")
@@ -894,6 +941,7 @@ with col3:
         max_value=3000,
         value=150
     )
+
 
 
 # ---------------- CALCULATE THIS WEEK'S ACTIVITY ----------------
