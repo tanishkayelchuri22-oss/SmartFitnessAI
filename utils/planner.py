@@ -190,6 +190,19 @@ def generate_weekly_plan(
         or not 1 <= workout_duration <= 300
     ):
         raise ValueError("Workout duration must be between 1 and 300 minutes.")
+            # -------------------------------
+    # BODY WEIGHT VALIDATION
+    # -------------------------------
+
+    if body_weight is not None:
+        if (
+            not isinstance(body_weight, (int, float))
+            or isinstance(body_weight, bool)
+            or not 20 <= body_weight <= 300
+        ):
+            raise ValueError(
+                "Body weight must be between 20 and 300 kg."
+            )
 
     # -------------------------------
     # WEEKLY SCHEDULE
@@ -276,11 +289,30 @@ def generate_weekly_plan(
 
         else:
 
+                        # Estimate workout calories using body weight
+            met_values = {
+                "Cardio": 5.0,
+                "Strength": 3.5,
+                "Yoga": 2.5,
+                "Stretching": 2.5,
+                "Recovery": 2.0
+            }
+
+            estimated_calories = None
+
+            if body_weight is not None:
+                met = met_values.get(category, 3.5)
+
+                estimated_calories = round(
+                    met * 3.5 * body_weight / 200 * workout_duration
+                )
+
             weekly_plan.append({
                 "day": day,
-                "category": "Rest",
-                "activity": "Rest and recovery. Allow your body to recover.",
-                "duration": 0
+                "category": category,
+                "activity": f"{activity}. {duration_label}.",
+                "duration": workout_duration,
+                "estimated_calories": estimated_calories
             })
 
     return weekly_plan
