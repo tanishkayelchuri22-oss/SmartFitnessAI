@@ -1,5 +1,5 @@
 
-
+from utils.weekly_challenges import generate_weekly_challenges
 from utils.milestone_tracker import calculate_fitness_milestones
 from utils.fitness_monitor import monitor_fitness_consistency
 from utils.workout_adapter import adapt_workout_plan
@@ -1187,6 +1187,93 @@ if st.session_state.logged_in:
 else:
 
     st.info("Please log in to view your fitness milestones.")
+    # ---------------- PERSONALIZED WEEKLY FITNESS CHALLENGES ----------------
+
+st.divider()
+
+st.header("🏅 Personalized Weekly Fitness Challenges")
+
+st.write(
+    "Complete personalized weekly challenges based on your "
+    "fitness goal, experience level and workout activity."
+)
+
+if st.session_state.logged_in:
+
+    username = st.session_state.username
+
+    profile = get_fitness_profile(username)
+
+    fitness_goal = profile["fitness_goal"]
+    fitness_level = profile["fitness_level"]
+
+    challenge_data = generate_weekly_challenges(
+        history,
+        fitness_goal,
+        fitness_level
+    )
+
+    st.subheader("🎯 Your Weekly Challenges")
+
+    for challenge in challenge_data["challenges"]:
+
+        with st.container(border=True):
+
+            st.write(f'**{challenge["name"]}**')
+
+            st.progress(challenge["progress"])
+
+            col1, col2 = st.columns(2)
+
+            col1.metric(
+                "Current Progress",
+                f'{challenge["current"]} {challenge["unit"]}'
+            )
+
+            col2.metric(
+                "Weekly Target",
+                f'{challenge["target"]} {challenge["unit"]}'
+            )
+
+            if challenge["completed"]:
+
+                st.success("🎉 Challenge completed!")
+
+            else:
+
+                st.info(
+                    f'{challenge["remaining"]:.1f} '
+                    f'{challenge["unit"]} remaining to complete!'
+                )
+
+    completed_count = sum(
+        challenge["completed"]
+        for challenge in challenge_data["challenges"]
+    )
+
+    st.divider()
+
+    st.metric(
+        "Challenges Completed",
+        f'{completed_count}/3'
+    )
+
+    if completed_count == 3:
+
+        st.balloons()
+
+        st.success(
+            "🏆 Amazing! You completed all your weekly challenges!"
+        )
+
+    st.caption(
+        "Weekly progress is calculated from your saved workout "
+        "history. Challenge targets are rule-based suggestions."
+    )
+
+else:
+
+    st.info("Please log in to access weekly fitness challenges.")
 
 
 
